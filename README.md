@@ -18,8 +18,19 @@ Tests: `node --test tests/engine.test.mjs` (about half a minute)
 | `crowd.js` | The live map's day: every student as a dot with a plan of their own. No page code. |
 | `app.js`, `index.html` | The interface. The first tab checks a date the organiser already has. |
 | `pdf.js` | Turns the one-page plan into a PDF file, without a library. |
-| `timetable.js` | 20 official weekly timetables of the Engineering Faculty (10 departments, autumn and spring), made by `tools/read-timetables.py`. |
+| `timetable.js` | 20 official weekly timetables of the Engineering Faculty (10 departments, autumn and spring), made by `tools/read-timetables.py`. Can hold other faculties too. |
 | `campus-map.js` | Buildings and walking network, made by `tools/build-map.py` from OpenStreetMap. |
+
+## Students and timetables
+
+22 schools with 42,052 students: 19 faculties and 3 vocational schools (MYO).
+
+- *Size*: the university had 36,995 undergraduates and 14,076 vocational students in face-to-face education in June 2025 ([accreditation report, p. 3](https://backend.deqar.eu/reports/THEQC/20250729_0823-atat%C3%BCr%C3%BCniIAP2025.pdf)). Only the size of engineering (3,402) is published. The other 21 are shared out by the places filled in the 2024 entrance exam, so each one is an estimate. Postgraduates and the schools in other towns are left out.
+- *Years of study*: six in medicine, five in dentistry, pharmacy and veterinary medicine, two in the vocational schools, four elsewhere (`yil`).
+- *Dorms*: the dorms have a fixed number of beds, so more students means more who live in the city: 32% live in the dorms by the campus, 68% come from the city (`homes`).
+- *Timetables*: engineering has the published ones. The others could not be reached, so each class gets a week that is typical for its subject and year (`ders` in `model.js`): how many days are lectures, half days, laboratory, studio, clinic, practice in town, or free. Medicine has about 30 class hours a week, most lecture faculties 18 to 20, like the published engineering ones (19). The days are shuffled and get their hours at random, with noon classes and a lighter Friday as in engineering. Every trial draws them again, so no advice rests on one made-up week. The "Ders saatleri" tab shows every school and says which ones are estimates.
+
+The results of measurements quoted below (such as "in 34 events") were taken before the six newest schools were added, with 30,402 students, unless they say otherwise.
 
 ## How it works
 
@@ -46,7 +57,7 @@ then weather, iftar, Friday prayer, late finish, ticket and venue capacity.
 **What to confirm first** (`askFirst`, `questions`, `askHours`, `given` in `engine.js`, `sor` in `model.js`): for every event the page names up to two guesses that one question to the right person would settle, and what to do for each answer.
 
 - *Weeks*: the midterm or deadline week of a faculty that makes up at least 10% of the audience. *Days*: calendar entries with a made-up date (derbies, the concert, the career fair, the festival). Each has three answers: as guessed, earlier, later. For every answer the best plan is searched again as if that answer were known.
-- *Hours* (`askHours`): only engineering has published timetables. For an event for another faculty the page picks up to three good hours and says: ask which one has the fewest classes.
+- *Hours* (`askHours`): only engineering has published timetables here. For an event for another faculty the page picks up to three good hours and says: ask which one has the fewest classes.
 - In the own date tab a question also counts if an answer makes the change we advise unnecessary, for example when the concert turns out to be on another day.
 - "Cevap bu" keeps the answer for every tab (`tarih`, `vize`, `odev`, `bos` in the saved state). Confirmed weeks and days no longer move in the trials, and the made-up timetables of a faculty are drawn until they fit what it said (`tellHours`). All answers can be changed in the "Takvim" tab.
 - Entries with a made-up date are on another day in 30% of the trials (`sapma.tarih`): a match one day, a concert or a big campus day one week.
@@ -76,7 +87,7 @@ How much each one brings is a guess, so in the trials the gains move by up to 60
 - *Another day* (`betterDay`) is named when it brings at least 10 more contacts, is 10% better after the helpers are paid, and stays ahead in 70 trials.
 - On 42 days and subjects, judged in 100 worlds that neither plan had seen, the plan from single estimates promised 8% too many contacts, this one 1% too few. After the helpers are paid both bring the same in the middle, but this one is 5% better in a bad case and needs 9% fewer helper hours.
 
-**Stands that promote events** (`safeStands` in `engine.js`): for one event or a whole shared week, picks where and when a stand should open in the days before, and for which event. What a stand hour brings = students talked to × their interest in the event × free and nearby at that hour × `stant.davet` (share who then come), less for each day in between (`unutma`) and never more than the empty seats. **Who has already seen a stand** is tracked per class of students (231 of them) and per event: half of the passers-by (`alisk`) take the same way at the same hour every day, the others are any students of their class. Someone who has already walked past a stand of the event is worth 35% of a new face (`yine`). So a second day at the same spot brings about half, and the page says why it is not advised. Two sessions count as one event. There is one stand, at most 3 hours a day, with an hour to change place. The stands are chosen in the 40 worlds that choose, by the geometric mean of what they bring minus the helper hours, and judged in the 100 trials. A stand stays only if it brings at least 5 people in the middle trial and is worth its helper hours in at least 70 of them. An event whose hall fills by itself in more than 30% of the trials therefore gets none: the stand would often be wasted. `davet`, `unutma`, `alisk`, `yine` and the limits are estimates in `model.js`; the trials move them too.
+**Stands that promote events** (`safeStands` in `engine.js`): for one event or a whole shared week, picks where and when a stand should open in the days before, and for which event. What a stand hour brings = students talked to × their interest in the event × free and nearby at that hour × `stant.davet` (share who then come), less for each day in between (`unutma`) and never more than the empty seats. **Who has already seen a stand** is tracked per class of students (300 of them) and per event: half of the passers-by (`alisk`) take the same way at the same hour every day, the others are any students of their class. Someone who has already walked past a stand of the event is worth 35% of a new face (`yine`). So a second day at the same spot brings about half, and the page says why it is not advised. Two sessions count as one event. There is one stand, at most 3 hours a day, with an hour to change place. The stands are chosen in the 40 worlds that choose, by the geometric mean of what they bring minus the helper hours, and judged in the 100 trials. A stand stays only if it brings at least 5 people in the middle trial and is worth its helper hours in at least 70 of them. An event whose hall fills by itself in more than 30% of the trials therefore gets none: the stand would often be wasted. `davet`, `unutma`, `alisk`, `yine` and the limits are estimates in `model.js`; the trials move them too.
 
 **Who to announce to** (`announce` in `engine.js`, `tur` in `model.js`): the page names up to three faculties to visit before the event, when to go, why, and where to put up posters. A round is two helpers for two hours: posters at the doors and a few words in the classes.
 
@@ -137,12 +148,15 @@ The shared week shows the middle numbers of the 100 trials as well: every event,
 | Stand planner | 1.0 s | 0.4 s |
 | Longest time the page did not react | 1.2 s | under 0.1 s |
 
+With the six newest schools there are 300 classes of students instead of 231. An own date or an event now takes 1.1 s, the shared week 2.0 s, the stand planner 0.4 s.
+
 ## Replace the estimates with real data
 
 1. **Timetables**: engineering uses the faculty's published files, the newest that could be reached: 2024-2025, except Bilgisayar (spring 2022-2023, autumn 2023-2024) and Çevre autumn (2023-2024). Some of them are marked as drafts by the faculty. For this year, download the current files and run
    `python tools/read-timetables.py <folder> <list.txt> > timetable.js` (needs `openpyxl` and `xlrd`; the top of the script explains `list.txt`).
    One class can also be set by hand in `model.js`, weekday 1 = Monday: `timetable: { 'muh/Makine/3': { 1: [[9, 12], [13, 15]] } }`.
-   The other 15 faculties still have generated timetables.
+   For another faculty add its id from `model.js` as a sixth column in `list.txt` (`huk`, `iib`, ...). Its published classes then replace the made-up ones, year by year.
+   Pages that publish them: [Hukuk](https://atauni.edu.tr/hukuk-fakultesi/ders-programlari/), [Tıp](https://atauni.edu.tr/tip-fakultesi/2025-2026-tip-fakultesi-ders-programlari-2/), [Sağlık Hizmetleri MYO](https://atauni.edu.tr/saglik-hizmetleri-meslek-yuksekokulu/ders-programlari/). The tool reads Excel files only, so a PDF has to be typed in by hand as above, with the key `faculty/class/year` (`'huk/1/3'`).
 2. **Interest**: a short survey fills `types` and each faculty's `mix`.
 3. **Foot traffic**: count people at 4 places for one day, compare with the stand screen, then adjust `attendClass`, `stant.dur` and the stop `pull` values.
 4. **Venue capacities and bus stops**: in `venues` and `stops`. The competition shares in `rival` and the bus shares in `yol` are guesses too. Entries marked `tahmin` are guesses, `resmi` comes from the university.
@@ -151,6 +165,7 @@ The shared week shows the middle numbers of the 100 trials as well: every event,
 
 - Parallel groups (A, B) and electives count for the whole class, so later years look a little busier than they are.
 - Saturday lectures of evening students and the Saturday chemistry labs are left out.
+- The weeks of the other 21 schools are typical, not real: good for how many students are in class, not for the hour of one lecture.
 - Yapay Zeka ve Veri has only a first-year timetable; years 2 and 3 are generated.
 - How the 3,402 students split over departments is not published, so every department counts the same.
 

@@ -9,7 +9,7 @@ import { fold } from '../ui/fold';
 import { $, keepFocus } from '../ui/parts';
 import type { View } from '../ui/view';
 
-const FROM = '2026-12-28', LEN = 185, TOP = 30000, KINDS: Record<WeekKind, string> = { vize: 'vizeler', odev: 'odevler' };
+const FROM = '2026-12-28', LEN = 185, KINDS: Record<WeekKind, string> = { vize: 'vizeler', odev: 'odevler' };
 const NOTES: [string, string, number][] = [['2027-01-11', 'Final', 1], ['2027-02-01', 'Yarıyıl tatili', .42], ['2027-03-10', 'Ramazan Bayramı', 1], ['2027-05-17', 'Kurban Bayramı', 1], ['2027-06-06', 'Final', 1]];
 let open = 0, count: number[] = [];
 
@@ -35,10 +35,10 @@ const PAGE = `<main class="page tool" id="p-takvim">
 
 /* ---------- the term: students on campus, day by day ---------- */
 const drawYear = (): void => {
-  count = Array.from({ length: LEN }, (_, i) => E.campusCount(E.addDays(FROM, i))); const at = (i: number) => `${(i / LEN * 100).toFixed(3)}%`, y = (n: number) => (100 - n / TOP * 100).toFixed(2);
+  count = Array.from({ length: LEN }, (_, i) => E.campusCount(E.addDays(FROM, i))); const at = (i: number) => `${(i / LEN * 100).toFixed(3)}%`, top = Math.ceil(Math.max(...count) / 5000) * 5000, y = (n: number) => (100 - n / top * 100).toFixed(2);
   const line = count.map((n, i) => `${i ? 'L' : 'M'}${i} ${y(n)}L${i + 1} ${y(n)}`).join(''), months = count.map((_, i) => E.parse(E.addDays(FROM, i)) as Date).map((d, i) => d.getUTCDate() === 1 ? `<span style="left:${at(i)}">${MONTHS[d.getUTCMonth()]}</span>` : '').join('');
   $('year').innerHTML = `<div class="plot" tabindex="0" role="slider" aria-label="Dönem boyunca kampüsteki öğrenci sayısı" aria-valuemin="0" aria-valuemax="${LEN - 1}">
-    ${[10000, 20000, 30000].map(n => `<div class="rule" style="top:${y(n)}%"><span>${num(n)}</span></div>`).join('')}<svg viewBox="0 0 ${LEN} 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="${line}L${LEN} 100L0 100Z"/><path class="line" d="${line}" vector-effect="non-scaling-stroke"/></svg>
+    ${[1, 2, 3, 4, 5].map(n => n * 10000).filter(n => n <= top).map(n => `<div class="rule" style="top:${y(n)}%"><span>${num(n)}</span></div>`).join('')}<svg viewBox="0 0 ${LEN} 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="${line}L${LEN} 100L0 100Z"/><path class="line" d="${line}" vector-effect="non-scaling-stroke"/></svg>
     ${NOTES.map(([d, t, h]) => `<span class="note" style="left:${at(E.dayDiff(FROM, d))};bottom:${h === 1 ? 'calc(100% + 2px)' : h * 100 + '%'}">${t}</span>`).join('')}<i class="hair" hidden><output></output></i></div><div class="months">${months}</div>`;
   const plot = $('year').querySelector<HTMLElement>('.plot')!, hair = plot.querySelector<HTMLElement>('.hair')!; let day = E.dayDiff(FROM, '2027-03-24');
   const point = (i: number) => { day = Math.max(0, Math.min(LEN - 1, i)); const t = `${dayName(E.addDays(FROM, day))}: ${num(round(count[day] / 100) * 100)} öğrenci`; hair.hidden = false; hair.style.left = at(day + .5); hair.style.setProperty('--y', y(count[day]) + '%'); hair.classList.toggle('end', day > LEN * .7); hair.firstElementChild!.textContent = t; plot.setAttribute('aria-valuenow', String(day)); plot.setAttribute('aria-valuetext', t); };

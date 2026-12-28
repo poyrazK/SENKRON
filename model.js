@@ -27,29 +27,63 @@ globalThis.MODEL = {
     yogun:     { ad: 'Çalışan',         not: 'Part-time işi var, dersten sonra gider',  ilgi: { spor: 25, tiyatro: 10, muzik: 25, tekno: 20, kariyer: 45, espor: 15, sosyal: 10, seminer: 10, yemek: 35, sinema: 20 } },
   },
 
-  // Faculties. n = students on campus, mix = student types in percent.
+  // Faculties. n = students who come to the campus, mix = student types in percent, yil = years of study if not 4, myo = a vocational school, not a faculty.
+  // Official (June 2025, face to face): 36,995 undergraduates and 14,076 in vocational schools, some of them in other towns. Only the size of engineering is published, the others are shared out by the
+  // places filled in the 2024 entrance exam ('tahmin'). Medicine counts the guests from two other universities. Left out: postgraduates, who are rarely on campus by day, and the schools in Oltu and other towns
   faculties: [
     { id: 'muh', ad: 'Mühendislik', lat: 39.90114, lon: 41.24371, src: 'osm', n: 3402, evening: 564,             // official: 2,838 day and 564 evening students; split over departments equally
       mix: { uretici: 27, taraftar: 20, sanatci: 4, sosyal: 12, kariyerci: 13, oyuncu: 14, akademik: 5, yogun: 5 },
       depts: ['Bilgisayar', 'Elektrik-Elektronik', 'Makine', 'İnşaat', 'Endüstri', 'Kimya', 'Çevre', 'Metalurji ve Malzeme', 'Yazılım', 'Yapay Zeka ve Veri'],
       lastYear: { 'Yapay Zeka ve Veri': 3 } },   // the 2024-2025 timetables only have a first year, so there is no fourth year yet
-    { id: 'edb', ad: 'Edebiyat', lat: 39.89454, lon: 41.2263, src: 'osm', n: 3500, mix: { uretici: 3, taraftar: 14, sanatci: 27, sosyal: 23, kariyerci: 7, oyuncu: 6, akademik: 12, yogun: 8 } },
-    { id: 'iib', ad: 'İktisadi ve İdari Bilimler', lat: 39.89928, lon: 41.24548, src: 'osm', n: 3800, mix: { uretici: 5, taraftar: 24, sanatci: 8, sosyal: 23, kariyerci: 18, oyuncu: 9, akademik: 5, yogun: 8 } },
-    { id: 'egt', ad: 'Eğitim', lat: 39.8996, lon: 41.24377, src: 'osm', n: 4200, mix: { uretici: 5, taraftar: 14, sanatci: 18, sosyal: 28, kariyerci: 9, oyuncu: 6, akademik: 14, yogun: 6 } },
-    { id: 'tip', ad: 'Tıp', lat: 39.90124, lon: 41.24114, src: 'osm', n: 2000, mix: { uretici: 6, taraftar: 12, sanatci: 13, sosyal: 16, kariyerci: 12, oyuncu: 7, akademik: 32, yogun: 2 } },
-    { id: 'dis', ad: 'Diş Hekimliği', lat: 39.89837, lon: 41.24243, src: 'osm', n: 800, mix: { uretici: 5, taraftar: 12, sanatci: 14, sosyal: 20, kariyerci: 14, oyuncu: 7, akademik: 26, yogun: 2 } },
-    { id: 'huk', ad: 'Hukuk', lat: 39.89574, lon: 41.2339, src: 'osm', n: 1500, mix: { uretici: 2, taraftar: 14, sanatci: 17, sosyal: 20, kariyerci: 20, oyuncu: 4, akademik: 19, yogun: 4 } },
-    { id: 'ecz', ad: 'Eczacılık', lat: 39.89645, lon: 41.23672, src: 'osm', n: 700, mix: { uretici: 5, taraftar: 10, sanatci: 14, sosyal: 20, kariyerci: 16, oyuncu: 6, akademik: 26, yogun: 3 } },
-    { id: 'mim', ad: 'Mimarlık ve Tasarım', lat: 39.89321, lon: 41.2311, src: 'osm', n: 900, mix: { uretici: 20, taraftar: 9, sanatci: 32, sosyal: 17, kariyerci: 10, oyuncu: 6, akademik: 3, yogun: 3 } },
-    { id: 'ilt', ad: 'İletişim', lat: 39.90272, lon: 41.23456, src: 'osm', n: 1200, mix: { uretici: 9, taraftar: 18, sanatci: 23, sosyal: 27, kariyerci: 9, oyuncu: 7, akademik: 2, yogun: 5 } },
-    { id: 'zir', ad: 'Ziraat', lat: 39.90276, lon: 41.23696, src: 'osm', n: 1300, mix: { uretici: 9, taraftar: 23, sanatci: 6, sosyal: 22, kariyerci: 10, oyuncu: 9, akademik: 8, yogun: 13 } },
-    { id: 'sag', ad: 'Sağlık Bilimleri', lat: 39.89948, lon: 41.24009, src: 'osm', n: 1500, mix: { uretici: 3, taraftar: 10, sanatci: 16, sosyal: 31, kariyerci: 13, oyuncu: 4, akademik: 17, yogun: 6 } },
-    { id: 'ila', ad: 'İlahiyat', lat: 39.89972, lon: 41.24796, src: 'osm', n: 1800, mix: { uretici: 3, taraftar: 15, sanatci: 11, sosyal: 32, kariyerci: 6, oyuncu: 4, akademik: 23, yogun: 6 } },
-    { id: 'spr', ad: 'Spor Bilimleri', lat: 39.89827, lon: 41.25425, src: 'osm', n: 1300, mix: { uretici: 2, taraftar: 58, sanatci: 4, sosyal: 21, kariyerci: 4, oyuncu: 5, akademik: 1, yogun: 5 } },
-    { id: 'fen', ad: 'Fen', lat: 39.8994, lon: 41.24426, src: 'tahmin', n: 1700, mix: { uretici: 14, taraftar: 14, sanatci: 11, sosyal: 18, kariyerci: 10, oyuncu: 10, akademik: 16, yogun: 7 } },
-    { id: 'gsf', ad: 'Güzel Sanatlar', lat: 39.89772, lon: 41.24885, src: 'tahmin', n: 800, mix: { uretici: 5, taraftar: 5, sanatci: 63, sosyal: 14, kariyerci: 3, oyuncu: 4, akademik: 2, yogun: 4 } },
+    { id: 'edb', ad: 'Edebiyat', lat: 39.89454, lon: 41.2263, src: 'osm', n: 4600, mix: { uretici: 3, taraftar: 14, sanatci: 27, sosyal: 23, kariyerci: 7, oyuncu: 6, akademik: 12, yogun: 8 } },
+    { id: 'iib', ad: 'İktisadi ve İdari Bilimler', lat: 39.89928, lon: 41.24548, src: 'osm', n: 3500, mix: { uretici: 5, taraftar: 24, sanatci: 8, sosyal: 23, kariyerci: 18, oyuncu: 9, akademik: 5, yogun: 8 } },
+    { id: 'egt', ad: 'Eğitim', lat: 39.8996, lon: 41.24377, src: 'osm', n: 3700, mix: { uretici: 5, taraftar: 14, sanatci: 18, sosyal: 28, kariyerci: 9, oyuncu: 6, akademik: 14, yogun: 6 } },
+    { id: 'tip', ad: 'Tıp', lat: 39.90124, lon: 41.24114, src: 'osm', n: 2500, yil: 6, mix: { uretici: 6, taraftar: 12, sanatci: 13, sosyal: 16, kariyerci: 12, oyuncu: 7, akademik: 32, yogun: 2 } },
+    { id: 'dis', ad: 'Diş Hekimliği', lat: 39.89837, lon: 41.24243, src: 'osm', n: 1050, yil: 5, mix: { uretici: 5, taraftar: 12, sanatci: 14, sosyal: 20, kariyerci: 14, oyuncu: 7, akademik: 26, yogun: 2 } },
+    { id: 'huk', ad: 'Hukuk', lat: 39.89574, lon: 41.2339, src: 'osm', n: 1100, mix: { uretici: 2, taraftar: 14, sanatci: 17, sosyal: 20, kariyerci: 20, oyuncu: 4, akademik: 19, yogun: 4 } },
+    { id: 'ecz', ad: 'Eczacılık', lat: 39.89645, lon: 41.23672, src: 'osm', n: 600, yil: 5, mix: { uretici: 5, taraftar: 10, sanatci: 14, sosyal: 20, kariyerci: 16, oyuncu: 6, akademik: 26, yogun: 3 } },
+    { id: 'mim', ad: 'Mimarlık ve Tasarım', lat: 39.89321, lon: 41.2311, src: 'osm', n: 1200, mix: { uretici: 20, taraftar: 9, sanatci: 32, sosyal: 17, kariyerci: 10, oyuncu: 6, akademik: 3, yogun: 3 } },
+    { id: 'ilt', ad: 'İletişim', lat: 39.90272, lon: 41.23456, src: 'osm', n: 1800, mix: { uretici: 9, taraftar: 18, sanatci: 23, sosyal: 27, kariyerci: 9, oyuncu: 7, akademik: 2, yogun: 5 } },
+    { id: 'zir', ad: 'Ziraat', lat: 39.90276, lon: 41.23696, src: 'osm', n: 1600, mix: { uretici: 9, taraftar: 23, sanatci: 6, sosyal: 22, kariyerci: 10, oyuncu: 9, akademik: 8, yogun: 13 } },
+    { id: 'sag', ad: 'Sağlık Bilimleri', lat: 39.89948, lon: 41.24009, src: 'osm', n: 950, mix: { uretici: 3, taraftar: 10, sanatci: 16, sosyal: 31, kariyerci: 13, oyuncu: 4, akademik: 17, yogun: 6 } },
+    { id: 'ila', ad: 'İlahiyat', lat: 39.89972, lon: 41.24796, src: 'osm', n: 1300, mix: { uretici: 3, taraftar: 15, sanatci: 11, sosyal: 32, kariyerci: 6, oyuncu: 4, akademik: 23, yogun: 6 } },
+    { id: 'spr', ad: 'Spor Bilimleri', lat: 39.89827, lon: 41.25425, src: 'osm', n: 1400, mix: { uretici: 2, taraftar: 58, sanatci: 4, sosyal: 21, kariyerci: 4, oyuncu: 5, akademik: 1, yogun: 5 } },
+    { id: 'fen', ad: 'Fen', lat: 39.8994, lon: 41.24426, src: 'tahmin', n: 1600, mix: { uretici: 14, taraftar: 14, sanatci: 11, sosyal: 18, kariyerci: 10, oyuncu: 10, akademik: 16, yogun: 7 } },
+    { id: 'gsf', ad: 'Güzel Sanatlar', lat: 39.89772, lon: 41.24885, src: 'tahmin', n: 900, mix: { uretici: 5, taraftar: 5, sanatci: 63, sosyal: 14, kariyerci: 3, oyuncu: 4, akademik: 2, yogun: 4 } },
+    { id: 'hem', ad: 'Hemşirelik', lat: 39.90029, lon: 41.23786, src: 'tahmin', n: 1700, mix: { uretici: 2, taraftar: 9, sanatci: 16, sosyal: 32, kariyerci: 13, oyuncu: 4, akademik: 17, yogun: 7 } },
+    { id: 'vet', ad: 'Veteriner', lat: 39.90329, lon: 41.23895, src: 'tahmin', n: 750, yil: 5, mix: { uretici: 5, taraftar: 18, sanatci: 11, sosyal: 21, kariyerci: 10, oyuncu: 7, akademik: 23, yogun: 5 } },
+    { id: 'tur', ad: 'Turizm', lat: 39.89444, lon: 41.23508, src: 'tahmin', n: 1500, mix: { uretici: 3, taraftar: 18, sanatci: 15, sosyal: 32, kariyerci: 12, oyuncu: 6, akademik: 2, yogun: 12 } },
+    { id: 'shm', ad: 'Sağlık Hizmetleri MYO', lat: 39.89648, lon: 41.25625, src: 'osm', n: 3400, yil: 2, myo: 1, mix: { uretici: 3, taraftar: 14, sanatci: 14, sosyal: 31, kariyerci: 14, oyuncu: 7, akademik: 7, yogun: 10 } },
+    { id: 'tbm', ad: 'Teknik Bilimler MYO', lat: 39.90001, lon: 41.2531, src: 'tahmin', n: 1800, yil: 2, myo: 1, mix: { uretici: 19, taraftar: 27, sanatci: 4, sosyal: 15, kariyerci: 8, oyuncu: 13, akademik: 1, yogun: 13 } },
+    { id: 'sbm', ad: 'Sosyal Bilimler MYO', lat: 39.89835, lon: 41.25506, src: 'tahmin', n: 1700, yil: 2, myo: 1, mix: { uretici: 4, taraftar: 20, sanatci: 11, sosyal: 28, kariyerci: 13, oyuncu: 9, akademik: 2, yogun: 13 } },
   ],
   years: 4,
+  // Weekly timetables of the faculties whose own ones could not be reached ('tahmin'). hafta = the five days of a class, one letter each, by year of study; the engine shuffles the days and draws their hours,
+  // so the kind of week is right for the subject but not the hour of a lecture. t = lectures in the morning and the afternoon, s = morning, o = afternoon, l = lecture and laboratory, a = studio or workshop
+  // all day, k = hospital or clinic, u = practice in a school, hospital or company in town (busy, but not on campus), b = no class. gun = the hours such a day can have, with their weights.
+  // cuma = chance that the lightest day is put on Friday, as in the published engineering timetables
+  ders: {
+    cuma: .3,
+    // where a school publishes its real timetables; tools/read-timetables.py can read them, and then they replace the made-up ones
+    sayfa: { huk: 'https://atauni.edu.tr/hukuk-fakultesi/ders-programlari/', tip: 'https://atauni.edu.tr/tip-fakultesi/2025-2026-tip-fakultesi-ders-programlari-2/', shm: 'https://atauni.edu.tr/saglik-hizmetleri-meslek-yuksekokulu/ders-programlari/' },
+    gun: {
+      t: [[25, [[9, 12], [13, 15]]], [20, [[8, 10], [13, 16]]], [15, [[10, 12], [13, 16]]], [10, [[9, 12], [14, 16]]], [10, [[8, 12], [13, 15]]], [10, [[9, 11], [14, 17]]], [10, [[10, 13], [14, 16]]]],
+      s: [[30, [[9, 12]]], [20, [[8, 12]]], [20, [[8, 11]]], [15, [[10, 12]]], [15, [[10, 13]]]],
+      o: [[30, [[13, 16]]], [20, [[13, 17]]], [20, [[13, 15]]], [20, [[15, 17]]], [10, [[12, 15]]]],
+      l: [[40, [[10, 12], [13, 17]]], [30, [[8, 10], [13, 16]]], [30, [[8, 12], [13, 15]]]],
+      a: [[40, [[9, 12], [13, 17]]], [35, [[8, 12], [13, 17]]], [25, [[9, 12], [13, 16]]]],
+      k: [[60, [[8, 12], [13, 16]]], [40, [[8, 12], [13, 17]]]],
+      u: [[60, [[8, 15]]], [40, [[9, 13]]]],
+      b: [[1, []]],
+    },
+    hafta: {
+      edb: ['tttso', 'ttsso', 'ttsob', 'tsoob'], iib: ['tttso', 'ttsso', 'ttsob', 'tsoob'], egt: ['tttso', 'tttso', 'ttsso', 'tsoub'], tip: ['tttll', 'tttll', 'tttts', 'kkkks', 'kkkkk', 'kkkkk'],
+      dis: ['tttll', 'ttlls', 'ttkkl', 'skkkk', 'kkkkk'], huk: ['tttso', 'tttso', 'ttsso', 'ttsob'], ecz: ['ttlls', 'ttlls', 'ttlls', 'tlsob', 'uuusb'], mim: ['aatso', 'aatso', 'aatob', 'aasbb'],
+      ilt: ['tttso', 'ttaso', 'tasob', 'tsoub'], zir: ['ttlso', 'ttlso', 'tllsb', 'lsoub'], sag: ['tttso', 'ttkso', 'tkkso', 'skkub'], ila: ['tttts', 'tttso', 'ttsso', 'tsoub'], spr: ['ttsso', 'ttsso', 'tsoob', 'tsoub'],
+      fen: ['tttls', 'ttlls', 'tllso', 'tlsob'], gsf: ['aatso', 'aaatb', 'aaasb', 'aasob'], hem: ['tttls', 'ttkls', 'tkkso', 'skkkk'], vet: ['tttll', 'tttll', 'ttlls', 'tkkls', 'kkkkk'], tur: ['tttso', 'ttaso', 'ttsob', 'tsoub'],
+      shm: ['tttso', 'tkkso'], tbm: ['ttlls', 'tlsub'], sbm: ['tttso', 'ttsob'],
+    },
+  },
   spring: '2027-02-08',   // from this day the spring timetables apply
 
   // Venues. fit = how well each category works there (missing = not possible)
@@ -75,9 +109,9 @@ globalThis.MODEL = {
 
   // Where students sleep and arrive. share = share of all students.
   homes: [
-    { id: 'kiz',  ad: 'Kız yurtları (doğu)', lat: 39.8952, lon: 41.2512, src: 'osm', share: .24, yurt: 1 },
-    { id: 'bati', ad: 'KYK yurtları (batı)', lat: 39.8909, lon: 41.2305, src: 'osm', share: .18, yurt: 1 },
-    { id: 'sehir', ad: 'Şehir (duraklar)', share: .58, yurt: 0 },
+    { id: 'kiz',  ad: 'Kız yurtları (doğu)', lat: 39.8952, lon: 41.2512, src: 'osm', share: .18, yurt: 1 },
+    { id: 'bati', ad: 'KYK yurtları (batı)', lat: 39.8909, lon: 41.2305, src: 'osm', share: .14, yurt: 1 },
+    { id: 'sehir', ad: 'Şehir (duraklar)', share: .68, yurt: 0 },
   ],
   // Campus stops are missing in OSM. pull = share of city students using it before distance counts.
   stops: [
@@ -146,13 +180,14 @@ globalThis.MODEL = {
   // In that week a faculty has no classes and only a share `free` of its usual free time; sinav = how many exams there are, as in `periods`
   vize: { free: .4, sinav: .8, kurul: ['tip', 'dis'], kesin: {}, hafta: {
     edb: ['2027-03-22'], ila: ['2027-03-22'], ilt: ['2027-03-22'], muh: ['2027-03-29'], egt: ['2027-03-29'], fen: ['2027-03-29'], spr: ['2027-03-29'], iib: ['2027-04-05'], huk: ['2027-04-05'], mim: ['2027-04-05'], gsf: ['2027-04-05'],
-    zir: ['2027-04-12'], sag: ['2027-04-12'], ecz: ['2027-04-12'], tip: ['2027-03-01', '2027-04-12', '2027-05-24'], dis: ['2027-03-22', '2027-05-03'] } },
+    zir: ['2027-04-12'], sag: ['2027-04-12'], ecz: ['2027-04-12'], hem: ['2027-04-12'], vet: ['2027-04-05'], tur: ['2027-04-05'], shm: ['2027-03-29'], tbm: ['2027-03-29'], sbm: ['2027-03-29'], tip: ['2027-03-01', '2027-04-12', '2027-05-24'], dis: ['2027-03-22', '2027-05-03'] } },
   // Weeks in which most project and homework deadlines of a faculty fall, by their Monday ('tahmin': nobody publishes them, the organiser can set the real ones, kesin = those; '' = none): one a few weeks after the midterms, one at the end of the term.
   // gun = days before a deadline that it eats free time, the day itself included. yuk = share of its free time a faculty loses on the busiest days, on average over its classes: juries in architecture take most, law and medicine have exams instead
   odev: { gun: 6, kesin: {}, hafta: {
     muh: ['2027-04-19', '2027-05-24'], mim: ['2027-04-26', '2027-05-24'], gsf: ['2027-04-26', '2027-05-24'], ilt: ['2027-04-12', '2027-05-10'], egt: ['2027-04-19', '2027-05-10'], fen: ['2027-04-19', '2027-05-24'], iib: ['2027-04-26', '2027-05-10'], edb: ['2027-04-12', '2027-05-24'],
-    zir: ['2027-05-03', '2027-05-24'], sag: ['2027-05-03', '2027-05-24'], ecz: ['2027-05-03', '2027-05-24'], ila: ['2027-04-12', '2027-05-10'], spr: ['2027-04-19', '2027-05-10'], huk: ['2027-05-03', ''], dis: ['2027-04-19', ''], tip: ['2027-05-10', ''] },
-    yuk: { muh: .4, mim: .65, gsf: .5, ilt: .35, egt: .3, fen: .25, iib: .2, edb: .2, zir: .2, sag: .25, ecz: .2, ila: .12, spr: .12, huk: .1, dis: .2, tip: .08 } },
+    zir: ['2027-05-03', '2027-05-24'], sag: ['2027-05-03', '2027-05-24'], ecz: ['2027-05-03', '2027-05-24'], ila: ['2027-04-12', '2027-05-10'], spr: ['2027-04-19', '2027-05-10'], huk: ['2027-05-03', ''], dis: ['2027-04-19', ''], tip: ['2027-05-10', ''],
+    hem: ['2027-05-03', '2027-05-24'], vet: ['2027-05-03', ''], tur: ['2027-04-26', '2027-05-10'], shm: ['2027-04-19', ''], tbm: ['2027-04-26', '2027-05-24'], sbm: ['2027-04-19', ''] },
+    yuk: { muh: .4, mim: .65, gsf: .5, ilt: .35, egt: .3, fen: .25, iib: .2, edb: .2, zir: .2, sag: .25, ecz: .2, ila: .12, spr: .12, huk: .1, dis: .2, tip: .08, hem: .25, vet: .12, tur: .2, shm: .12, tbm: .3, sbm: .15 } },
   // Public holidays. away = presence of out-of-town students (long holidays empty the campus)
   holidays: [
     { from: '2027-01-01', to: '2027-01-01', ad: 'Yılbaşı', away: .8 },
@@ -248,7 +283,7 @@ globalThis.MODEL = {
     { id: 'i2', on: 1, date: '2027-03-21', tema: ['sosyal', 'yemek', 'muzik'], artis: .15, ad: 'Nevruz', src: 'takvim' },
     { id: 'i3', on: 1, date: '2027-03-27', tema: ['tiyatro'], artis: .25, ad: 'Dünya Tiyatro Günü', src: 'takvim' },
     { id: 'i4', on: 1, date: '2027-04-06', tema: ['spor'], artis: .15, ad: 'Dünya Spor Günü', src: 'takvim' },
-    { id: 'i5', on: 1, date: '2027-04-07', tema: ['seminer'], artis: .25, fac: ['tip', 'sag', 'dis', 'ecz'], ad: 'Dünya Sağlık Günü', src: 'takvim' },
+    { id: 'i5', on: 1, date: '2027-04-07', tema: ['seminer'], artis: .25, fac: ['tip', 'sag', 'dis', 'ecz', 'hem', 'shm'], ad: 'Dünya Sağlık Günü', src: 'takvim' },
     { id: 'i6', on: 1, date: '2027-04-21', tema: ['tekno', 'kariyer'], artis: .15, ad: 'Dünya Yaratıcılık ve Yenilik Günü', src: 'takvim' },
     { id: 'i7', on: 1, date: '2027-04-30', tema: ['muzik'], artis: .15, ad: 'Dünya Caz Günü', src: 'takvim' },
     { id: 'i8', on: 1, date: '2027-05-06', tema: ['yemek', 'sosyal'], artis: .15, ad: 'Hıdırellez', src: 'takvim' },

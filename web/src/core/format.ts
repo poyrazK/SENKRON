@@ -33,8 +33,10 @@ export const audiences: [string, string][] = [targets[0], targets[1], ...deptTar
 export const catOptions: [string, string][] = E.CATS.map((c: string) => [c, M.cats[c].ad]);
 export const targetName = (t: string): string => audiences.find(x => x[0] === t)?.[1] || '';
 export const facName = (id: string): string => M.faculties.find((f: Any) => f.id === id).ad;
+/** The school as the one to be asked: "Hukuk Fakültesine", "Teknik Bilimler MYO'ya". */
+export const facTo = (id: string): string => { const f = M.faculties.find((q: Any) => q.id === id); return f.ad + (f.myo ? "'ya" : ' Fakültesine'); };
 export const hallName = (id: string): string => M.venues.find((v: Any) => v.id === id).ad;
-export const facNames = (l: Any[]): string => l.length > 3 ? `${l.slice(0, 2).map(f => esc(f.ad)).join(', ')} ve ${l.length - 2} fakülte daha` : listed(l.map(f => esc(f.ad)));
+export const facNames = (l: Any[]): string => l.length > 3 ? `${l.slice(0, 2).map(f => esc(f.ad)).join(', ')} ve ${l.length - 2} ${l.some(f => f.myo) ? 'birim' : 'fakülte'} daha` : listed(l.map(f => esc(f.ad)));
 /** Do two audiences share students? */
 export const meet = (a: string, b: string): boolean => a === 'all' || b === 'all' || a === b || a.startsWith(b + ':') || b.startsWith(a + ':');
 

@@ -58,25 +58,33 @@ globalThis.createEngine = (M, MAP, TT = globalThis.TIMETABLE || []) => {
   for (const v of M.venues) setPlace('v:' + v.id, v);
 
   /* ---------- students ---------- */
-  const PATTERNS = [[[8, 12]], [[10, 12], [13, 15]], [[9, 12], [13, 16]], [[13, 17]], [[13, 15]], [[8, 10], [13, 15]], [[15, 18]], [[9, 12]], [[8, 12], [13, 17]], []];
-  const WEIGHTS = [13, 14, 18, 13, 7, 9, 7, 8, 5, 6];
-  const pick = r => { let x = r() * 100; for (let i = 0; i < WEIGHTS.length; i++) if ((x -= WEIGHTS[i]) < 0) return PATTERNS[i]; return PATTERNS[0]; };
-  const five = r => [1, 2, 3, 4, 5].map(d => r?.[d] || []), hoursIn = r => r.week.flat().reduce((a, [b, e]) => a + e - b, 0);
+  // A made-up week for a class: the kinds of day its faculty has in that year (M.ders), shuffled, the lightest more often on Friday, each with hours drawn for it. Days in town count as busy, like online lectures
+  const KINDS = { muh: ['tttso', 'ttsso', 'ttsob', 'tsoob'] }, five = f => [1, 2, 3, 4, 5].map(d => f?.[d] || []);
+  const makeWeek = (fac, y, r) => {
+    const days = [...(M.ders.hafta[fac] || KINDS.muh)[y - 1]]; for (let i = 4; i > 0; i--) { const j = r() * (i + 1) | 0; [days[i], days[j]] = [days[j], days[i]]; }
+    if (r() < M.ders.cuma) { const j = days.indexOf([...'bosutlak'].find(k => days.includes(k))); [days[j], days[4]] = [days[4], days[j]]; }
+    const hours = days.map(k => { const l = M.ders.gun[k]; let x = r() * l.reduce((a, q) => a + q[0], 0); return (l.find(q => (x -= q[0]) < 0) || l[0])[1]; });
+    return { week: hours.map((h, i) => days[i] === 'u' ? [] : h), online: hours.map((h, i) => days[i] === 'u' ? h : []) };
+  };
+  const hoursIn = r => r.week.flat().reduce((a, [b, e]) => a + e - b, 0);
   // One entry per class of students. plan = weekly timetable per term: week = in the building, online = busy but not on campus.
   // real = published by the faculty; otherwise the plan is generated and only the shape is plausible.
-  const segs = [], TERMS = ['guz', 'bahar'], SHARE = [.29, .26, .24, .21];
+  const segs = [], TERMS = ['guz', 'bahar'], SHARE = { 2: [.53, .47], 4: [.29, .26, .24, .21], 5: [.23, .21, .2, .19, .17], 6: [.18, .17, .17, .17, .16, .15] }, yearsOf = f => f.yil || M.years, shareOf = (f, y) => SHARE[yearsOf(f)][y - 1];
   const addSeg = (f, name, y, n, prog, rows) => {
-    const key = `${f.id}/${name}/${y}`, r = rng(key), own = prog === 'day' && M.timetable?.[key], made = [1, 2, 3, 4, 5].map(() => pick(r)), plan = {};
-    for (const t of TERMS) { const x = rows.find(q => q.term === t) || rows[0]; plan[t] = own ? { week: five(own), online: five(), real: 1 } : x ? { week: x.week, online: x.online, real: 1, donem: x.donem, other: x.term !== t } : { week: made, online: five() }; }
+    const key = `${f.id}/${name}/${y}`, r = rng(key), own = prog === 'day' && M.timetable?.[key], made = makeWeek(f.id, y, r), plan = {};
+    for (const t of TERMS) { const x = rows.find(q => q.term === t) || rows[0]; plan[t] = own ? { week: five(own), online: five(), real: 1 } : x ? { week: x.week, online: x.online, real: 1, donem: x.donem, other: x.term !== t } : made; }
     segs.push({ i: segs.length, key: prog === 'day' ? key : key + '/' + prog, fac: f, dept: f.depts && name, year: y, prog, n, plan });
   };
   for (const f of M.faculties) {
-    if (!f.depts) { for (const sube of [1, 2, 3]) for (let y = 1; y <= M.years; y++) addSeg(f, sube, y, f.n / 3 * SHARE[y - 1], 'day', []); continue; }
+    if (!f.depts) {                                // three classes a year. Published timetables of the faculty, if there are any, are dealt out to them
+      for (let y = 1; y <= yearsOf(f); y++) { const own = TT.filter(r => r.fac === f.id && r.year === y && r.prog !== 'evening'), names = [...new Set(own.map(r => r.dept))]; for (const sube of [1, 2, 3]) addSeg(f, sube, y, f.n / 3 * shareOf(f, y), 'day', own.filter(r => r.dept === names[(sube - 1) % names.length])); }
+      continue;
+    }
     const list = [];
     for (const d of f.depts) for (let y = 1; y <= (f.lastYear?.[d] || M.years); y++) {
-      const rows = TT.filter(r => r.dept === d && r.year === y), of = p => rows.filter(r => r.prog === p), day = ['day', 'english'].filter(p => of(p).length);
-      for (const p of day.length ? day : ['day']) list.push([d, y, p, SHARE[y - 1] / (day.length || 1), of(p)]);
-      if (of('evening').some(r => hoursIn(r) > 5)) list.push([d, y, 'evening', SHARE[y - 1], of('evening')]);   // skip programmes with only a few leftover lectures
+      const rows = TT.filter(r => !r.fac && r.dept === d && r.year === y), of = p => rows.filter(r => r.prog === p), day = ['day', 'english'].filter(p => of(p).length);
+      for (const p of day.length ? day : ['day']) list.push([d, y, p, shareOf(f, y) / (day.length || 1), of(p)]);
+      if (of('evening').some(r => hoursIn(r) > 5)) list.push([d, y, 'evening', shareOf(f, y), of('evening')]);   // skip programmes with only a few leftover lectures
     }
     const sum = ev => list.reduce((a, l) => a + ((l[2] === 'evening') === ev ? l[3] : 0), 0), late = sum(true) ? f.evening || 0 : 0;
     for (const [d, y, p, w, rows] of list) addSeg(f, d, y, p === 'evening' ? late * w / sum(true) : (f.n - late) * w / sum(false), p, rows);
@@ -651,15 +659,14 @@ globalThis.createEngine = (M, MAP, TT = globalThis.TIMETABLE || []) => {
   // traffic = foot traffic of today's estimates: passers-by are a small part of an event, so only the share that joins moves, which saves most of the time
   const trafficOf = (list, sc) => { const r = {}; for (const [date, cat] of list) { const c = day(date, sc); r[c.key + cat] ||= flow(c, cat); } return r; };
   const drawn = new Map();                        // a made-up timetable depends only on its key, so it is made once
-  const redraw = key => { let p = drawn.get(key); if (!p) drawn.set(key, p = newPlan(key)); return p; };
-  const newPlan = key => { const r = rng(key), week = [1, 2, 3, 4, 5].map(() => pick(r)), p = { week, online: five() }; return { guz: p, bahar: p }; };
+  const redraw = (s, tag) => { const key = s.key + tag; let p = drawn.get(key); if (!p) { const w = makeWeek(s.fac.id, s.year, rng(key)); drawn.set(key, p = { guz: w, bahar: w }); } return p; };
   // What faculties have said about their timetables: M.bos = [{ fac, dur, now, than }], now and the entries of than = [weekday, hour] of an event of dur hours, and now is the one with the fewest students in class.
   // The made-up timetables of that faculty, the estimate and the one of every trial, are drawn again until they fit
   const made = new Map(segs.filter(s => !s.plan.guz.real).map(s => [s, s.plan])), fitted = new Map();
   const fitPlans = (fac, tag) => {
     if (fitted.has(fac + tag)) return fitted.get(fac + tag); const S = segs.filter(s => s.fac.id === fac && made.has(s)), told = M.bos.filter(b => b.fac === fac).slice(-3); let best = null, least = 1e9;
     const busy = (l, [d, h], dur) => S.reduce((a, s, i) => { let b = 0; for (const [x, y] of l[i].bahar.week[d - 1]) b = Math.max(b, Math.min(1, overlap(h, h + dur, x, y))); return a + s.n * b; }, 0) / (S.reduce((a, s) => a + s.n, 0) || 1);
-    for (let j = 0; j < 80 && least; j++) { const l = S.map(s => j || tag ? redraw(s.key + tag + (j ? '.' + j : '')) : made.get(s)), wrong = told.reduce((a, b) => { const n = busy(l, b.now, b.dur); return a + b.than.reduce((x, t) => x + Math.max(0, n - busy(l, t, b.dur) - .01), 0); }, 0); if (wrong < least) { least = wrong; best = S.map((s, i) => [s, l[i]]); } }
+    for (let j = 0; j < 80 && least; j++) { const l = S.map(s => j || tag ? redraw(s, tag + (j ? '.' + j : '')) : made.get(s)), wrong = told.reduce((a, b) => { const n = busy(l, b.now, b.dur); return a + b.than.reduce((x, t) => x + Math.max(0, n - busy(l, t, b.dur) - .01), 0); }, 0); if (wrong < least) { least = wrong; best = S.map((s, i) => [s, l[i]]); } }
     fitted.set(fac + tag, best); return best;
   };
   const tellHours = list => { forget(); M.bos = list; fitted.clear(); for (const [s, p] of made) s.plan = p; for (const f of new Set(list.map(b => b.fac))) for (const [s, p] of fitPlans(f, '')) s.plan = p; };
@@ -688,7 +695,7 @@ globalThis.createEngine = (M, MAP, TT = globalThis.TIMETABLE || []) => {
     for (const e of [...M.external, ...M.iyi]) { const q = rng('tarih' + k + e.id); if (madeUp(e) && q() < U.tarih) set(e, 'date', addDays(e.date, (q() < .5 ? -1 : 1) * stepOf(e))); }
     const warm = (2 * r() - 1) * U.hava; set(M, 'temp', M.temp.map(t => t + warm)); move(M, U.yurt, ['local']); for (const s of M.stops) move(s, U.durak, ['pull']);
     { const h = M.homes.map(q => q.share * w(U.yurt)), t = h.reduce((a, b) => a + b, 0); M.homes.forEach((q, i) => set(q, 'share', h[i] / t)); }
-    for (const s of segs) { set(s, 'n', s.n * size[s.fac.id]); if (U.program && !s.plan.guz.real) set(s, 'plan', redraw(s.key + '#' + k)); }
+    for (const s of segs) { set(s, 'n', s.n * size[s.fac.id]); if (U.program && !s.plan.guz.real) set(s, 'plan', redraw(s, '#' + k)); }
     if (U.program) for (const f of new Set(M.bos.map(b => b.fac))) for (const [s, p] of fitPlans(f, '#' + k)) s.plan = p;      // undone with the line above
     move(M.seans, U.seans, ['ayni', 'gun']); set(M.seans, 'gec', Math.min(1, M.seans.gec * w(U.seans)));
     move(M.yagis, U.yagis, ['isabet', 'firtina']); move(M.yedek, U.yedek, ['bilen', 'yagmur']); move(M.stant, U.stant, ['alisk', 'yine']); move(M.vize, U.donem, ['free']); { const q = rng('sure' + k); set(M, 'sure', { ...M.sure, kisa: M.sure.kisa * w(U.sure, q) }); }   // new estimates are drawn last, so that the trials so far stay the same
@@ -1110,12 +1117,17 @@ globalThis.createEngine = (M, MAP, TT = globalThis.TIMETABLE || []) => {
     return seen.map(q => ({ kez, ok: q.ok, n: mid(q.all, .5), low: mid(q.all, .1), high: mid(q.all, .9) }));
   };
 
-  // Share of a group in class, per weekday and hour (8 to 21) of a normal week in that term. Classes without a published timetable are left out
+  // Share of a group in class, per weekday and hour (8 to 21) of a normal week in that term. Made-up timetables count only where no class of the group has a published one, or for the whole campus
   const classLoad = (t, term) => {
-    const g = segs.filter(s => inTarget(s, t) && s.plan[term].real), n = g.reduce((a, s) => a + s.n, 0), at = (s, k, d, h) => s.plan[term][k][d].some(([a, e]) => a <= h && e > h) ? s.n : 0;
+    const some = segs.filter(s => inTarget(s, t)), g = t === 'all' || !some.some(s => s.plan[term].real) ? some : some.filter(s => s.plan[term].real), n = g.reduce((a, s) => a + s.n, 0), at = (s, k, d, h) => s.plan[term][k][d].some(([a, e]) => a <= h && e > h) ? s.n : 0;
     return [0, 1, 2, 3, 4].map(d => Array.from({ length: 14 }, (_, i) => { let here = 0, net = 0; for (const s of g) { const a = at(s, 'week', d, 8 + i); here += a; if (!a) net += at(s, 'online', d, 8 + i); } return { h: 8 + i, here: here / n, online: net / n }; }));
+  };
+  // The week of a group year by year: hours in the building and hours elsewhere (online, or practice in town)
+  const classYears = (t, term) => {
+    const by = {}; for (const s of segs) if (inTarget(s, t)) { const q = by[s.year] ||= { year: s.year, n: 0, here: 0, away: 0 }, h = l => l.flat().reduce((a, [b, e]) => a + e - b, 0); q.n += s.n; q.here += s.n * h(s.plan[term].week); q.away += s.n * h(s.plan[term].online); }
+    return Object.values(by).map(q => ({ ...q, here: q.here / q.n, away: q.away / q.n }));
   };
   const interest = (f, cat) => TYPES.reduce((a, t) => a + (f.mix[t] || 0) * M.types[t].ilgi[cat], 0) / 100;
   const campusCount = date => { const c = day(date); return segs.reduce((a, s) => a + s.n, 0) * presence(c); };
-  return { SLOTS, N, X, Y, rng, homeMix, stopSplit, hourOf, slotOf, segs, day, sceneOf, presence, addDays, dayDiff, parse, sunset, flow, trips, attend, heard, announceBy, hourCost, toll, planEvent, planWeek, prepareWeek, planStand, safeStand, betterDay, trustEvent, trustWeek, weekLengths, safeStands, announce, lengths, askFirst, questions, given, certain, madeUp, tellHours, ownDate, trustOwn, pair, second, trustSecond, backup, world, grow, interest, campusCount, place, setPlace, dist, path, markName, xy, CATS, TYPES, blocks, online, inTarget, classLoad, segmentsAt, nearest, examOf, ease, sitting, dues, helps, joins, fest, after, resetFlow: () => { forget(); flowCache = {}; slotCache = {}; noticeCache = {}; noticeList = null; helpCache = {}; } };
+  return { SLOTS, N, X, Y, rng, homeMix, stopSplit, hourOf, slotOf, segs, day, sceneOf, presence, addDays, dayDiff, parse, sunset, flow, trips, attend, heard, announceBy, hourCost, toll, planEvent, planWeek, prepareWeek, planStand, safeStand, betterDay, trustEvent, trustWeek, weekLengths, safeStands, announce, lengths, askFirst, questions, given, certain, madeUp, tellHours, ownDate, trustOwn, pair, second, trustSecond, backup, world, grow, interest, campusCount, place, setPlace, dist, path, markName, xy, CATS, TYPES, blocks, online, inTarget, classLoad, classYears, segmentsAt, nearest, examOf, ease, sitting, dues, helps, joins, fest, after, resetFlow: () => { forget(); flowCache = {}; slotCache = {}; noticeCache = {}; noticeList = null; helpCache = {}; } };
 };

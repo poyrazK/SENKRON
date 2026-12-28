@@ -1,6 +1,6 @@
 // What to confirm first: the guesses whose answer would change the plan. z = the last value of E.askFirst.
 import { E } from '../core/engine';
-import { clock, dayName, esc, facName, num, same, seats, targetName, weekName } from '../core/format';
+import { clock, dayName, esc, facName, facTo, num, same, seats, targetName, weekName } from '../core/format';
 import { S, WEEKS, applyState, save, setDay, setWeek, type WeekKind } from '../core/state';
 import type { Any, EventWish, Part, Slot } from '../core/types';
 
@@ -13,10 +13,10 @@ const isFreeHour = (o: EventWish, r: Slot): boolean => S.bos.some((b: Any) => b.
 const questions = (o: EventWish, r: Slot, z: Any[]): Any[] => z.filter(q => q.tur !== 'saat' || !isFreeHour(o, r)).slice(0, 2);
 
 const ASK: Record<string, (q: Any, o: EventWish) => string> = {
-  vize: q => `<b>${esc(facName(q.f))} Fakültesine vize haftasını sorun.</b> Tahminimiz ${weekName(q.date)}, kimse doğrulamadı.`,
+  vize: q => `<b>${esc(facTo(q.f))} vize haftasını sorun.</b> Tahminimiz ${weekName(q.date)}, kimse doğrulamadı.`,
   odev: q => `<b>${esc(facName(q.f))} hocalarına proje teslim haftasını sorun.</b> Tahminimiz ${weekName(q.date)}, kimse doğrulamadı.`,
   tarih: q => `<b>${esc(q.e.ad)} hangi gün, sorun.</b> Takvimdeki gün (${dayName(q.date)}) yalnızca tahmin.`,
-  saat: (q, o) => `<b>${o.target.startsWith('muh:') ? esc(targetName(o.target)) + ' bölümüne' : esc(facName(o.target)) + ' Fakültesine'} şu ${q.answers.length} saatten hangisinde en az ders olduğunu sorun.</b> Bu fakültenin ders programı tahmin.`,
+  saat: (q, o) => `<b>${o.target.startsWith('muh:') ? esc(targetName(o.target)) + ' bölümüne' : esc(facTo(o.target))} şu ${q.answers.length} saatten hangisinde en az ders olduğunu sorun.</b> Bu ders programı tahmin.`,
 };
 const shifted = (q: Any, i: number): string => `${E.dayDiff(q.answers[i].to, q.date) % 7 ? 'Bir gün' : 'Bir hafta'} ${i === 1 ? 'erkense' : 'geçse'}`;
 
@@ -25,7 +25,7 @@ export const askPart = (o: EventWish, r: Slot, z: Any[] | null, mine?: Slot): Pa
   const title = 'Önce neyi sormalı?', head = answered ? `<p class="soft">${answered}</p>` : '';
   if (!z) return { title, body: head + '<p class="soft">Hangi tahminin önemli olduğu deneniyor.</p>' };
   const list = questions(o, r, z);
-  if (!list.length) return { title, body: head + `<p>Soracak bir şey yok. Yakındaki tahminlerden hiçbiri tek başına bu planı değiştirecek kadar önemli değil.${isFreeHour(o, r) ? ' Fakültenin söylediği en boş saat zaten bu.' : ''}</p>` };
+  if (!list.length) return { title, body: head + `<p>Soracak bir şey yok. Yakındaki tahminlerden hiçbiri tek başına bu planı değiştirecek kadar önemli değil.${isFreeHour(o, r) ? ' Söylenen en boş saat zaten bu.' : ''}</p>` };
 
   const moves = !!mine && !same(mine, r);
   const go = (a: Any, q: Any) => mine && same(a.r, mine) ? `<b>Kendi seçiminizde kalın:</b> ${dayName(a.r.date)} ${clock(a.r.h)}.`
