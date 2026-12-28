@@ -1,0 +1,58 @@
+/* Every colour, size and curve of the site. Nothing else in the styles uses a raw value for these. */
+@import '@fontsource/gowun-dodum/latin-400.css';
+@import '@fontsource/gowun-dodum/latin-ext-400.css';
+@import '@fontsource/gothic-a1/latin-400.css';
+@import '@fontsource/gothic-a1/latin-ext-400.css';
+@import '@fontsource/gothic-a1/latin-600.css';
+@import '@fontsource/gothic-a1/latin-ext-600.css';
+
+:root {
+  color-scheme: light dark;
+
+  /* text and paper: every ink is at least 4.5 to 1 on the paper */
+  --paper: light-dark(#F4F3EE, #1B2230);
+  --raised: light-dark(#FBFAF7, #232B3B);
+  --ink: light-dark(#20241F, #E9ECE8);
+  --soft: light-dark(#5B6159, #A9B1BC);
+  --line: light-dark(#D9D7CD, #364052);
+  --celadon: light-dark(#43705F, #8FBFAC);
+  --persimmon: light-dark(#B54526, #EE8261);
+
+  /* marks: figures, bars and dots. Checked for colour blindness as a set of four */
+  --mark-gain: light-dark(#17856B, #22A07F);
+  --heat-end: light-dark(color-mix(in oklab, #17856B 80%, #F4F3EE), color-mix(in oklab, #22A07F 68%, #1B2230));   /* the strongest cell that still carries ink at 4.5:1 */
+  --mark-event: light-dark(#BF3A24, #DB4F36);
+  --mark-food: light-dark(#CF9A1E, #C1931F);
+  --mark-home: light-dark(#6A4FB3, #8B78E6);
+  --mark-rest: light-dark(#BAC6BC, #4C5C68);
+
+  /* the paper model of a hall */
+  --step-top: light-dark(#FFFEFB, #333E52);
+  --step-face: light-dark(#DFDCD1, #232C3C);
+  --step-side: light-dark(#E9E6DD, #2A3446);
+  --seat: light-dark(#D6D2C5, #46536A);
+  --lawn: light-dark(#DCE6D8, #2A3F40);
+  --lawn-edge: light-dark(#BFCDBC, #203133);
+  --tree: light-dark(#8FAE97, #41655C);
+  --shade: light-dark(#3A3A2E, #05080E);
+
+  --display: 'Gowun Dodum', 'Gothic A1', sans-serif;
+  --text: 'Gothic A1', system-ui, sans-serif;
+  --size-s: .875rem;
+  --size-m: 1rem;
+  --size-l: 1.1875rem;
+  --size-xl: 1.5rem;
+  --size-number: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  --size-title: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+
+  --gap-1: .25rem; --gap-2: .5rem; --gap-3: .75rem; --gap-4: 1rem; --gap-5: 1.5rem; --gap-6: 2.5rem; --gap-7: 4rem; --gap-8: 6rem;
+  --edge: clamp(1.25rem, 5vw, 4.5rem);
+  --wide: 1240px;
+  --radius: 3px;
+
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --press: 160ms var(--ease-out);
+  --quick: 200ms var(--ease-out);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }

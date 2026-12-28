@@ -1,0 +1,43 @@
+/* Stant planla */
+#sForm { grid-template-columns: 1fr 1fr 1.2fr; }
+#sForm .more .form { grid-template-columns: 1fr 1fr 1.2fr; }
+.mapside { display: flex; flex-direction: column; } .mapside #sMap { flex: 1; min-height: clamp(340px, 46vh, 520px); } .mapside .planmap { min-height: 0; }
+#sForm .check { margin: 0; align-self: end; display: flex; font-size: var(--size-m); color: var(--ink); }
+.versus { display: grid; grid-template-columns: repeat(2, minmax(0, 24rem)); gap: var(--gap-5) var(--gap-7); margin: var(--gap-3) 0 var(--gap-4); }
+.versus > :last-child .big { color: var(--soft); }
+.versus > div { display: flex; align-items: center; gap: var(--gap-4); } .versus .sum { flex: none; }
+.versus .soft { margin: 0 !important; max-width: 24ch; }
+.shifts { list-style: none; margin: var(--gap-3) 0 0; padding: 0; }
+.shifts button { position: relative; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 var(--gap-4); width: 100%; padding: var(--gap-3) 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.shifts li:last-child button { border-bottom: 1px solid var(--line); }
+.shifts .off { color: var(--soft); }
+.shifts .when { font-variant-numeric: tabular-nums; font-weight: 400; }
+.shifts small { display: block; }
+.shifts [aria-current] .when { font-weight: 600; color: var(--persimmon); }
+@media (hover: hover) { .shifts button:hover .when { color: var(--persimmon); } }
+
+.slots .bead { position: absolute; width: 20px; height: 20px; bottom: 11px; translate: -50% 0; transition: left 160ms var(--ease-out); }
+#sNext { margin-top: var(--gap-6); }
+.clock { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 4.5rem; gap: var(--gap-4); align-items: center; margin-top: var(--gap-5); }
+.clock output { font: 400 var(--size-xl)/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
+.slots { position: relative; }
+.slots:has(:focus-visible) { outline: 2px solid var(--celadon); outline-offset: 4px; border-radius: var(--radius); }
+#band { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); height: 72px; }
+#band span { position: relative; display: flex; align-items: flex-end; margin-bottom: 20px; padding: 0 1px; border-bottom: 1px solid var(--soft); }
+#band i { width: 100%; height: 100%; border-radius: 3px 3px 0 0; background: var(--mark-rest); transform: scaleY(max(.02, var(--v, 0))); transform-origin: bottom; transition: transform 280ms var(--ease-out), background-color var(--quick); }
+#band .open i { background: var(--mark-gain); }
+#band .now i { background: var(--mark-event); }
+#band [data-t]::after { content: attr(data-t); position: absolute; left: 0; top: calc(100% + 3px); font-size: .8125rem; line-height: 1.2; color: var(--soft); }
+#hour { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+#sBad:empty { display: none; }
+#bandNote { margin-top: var(--gap-3); }
+#sNext .cols { max-width: 40rem; min-width: 26rem; }
+#sNext .cols button { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) { #sForm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .versus { grid-template-columns: minmax(0, 1fr); gap: var(--gap-2); }
+  .shifts button { grid-template-columns: minmax(0, 1fr); }
+  .clock { grid-template-columns: auto 1fr; } .slots { grid-column: 1 / -1; grid-row: 1; } #band [data-t]:nth-child(8n+5)::after { content: none; }
+}
+@media (max-width: 640px) { #sForm .more .form { grid-template-columns: minmax(0, 1fr); } }

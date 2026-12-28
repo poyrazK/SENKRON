@@ -1,0 +1,55 @@
+/* Ders saatleri, Öğrenci tipleri, Takvim */
+.heat, .plain { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: var(--size-s); font-variant-numeric: tabular-nums; }
+.heat { min-width: 820px; }
+.heat th { padding: var(--gap-1) var(--gap-2) var(--gap-1) 0; font-weight: 400; text-align: left; vertical-align: bottom; line-height: 1.3; color: var(--soft); }
+.heat thead th { padding: 0 2px var(--gap-2); text-align: center; }
+.heat tbody th { position: sticky; left: 0; z-index: 1; min-width: 8.5rem; max-width: 13rem; vertical-align: middle; background: var(--paper); box-shadow: calc(var(--edge) * -1) 0 var(--paper); color: var(--ink); }
+.heat th small { display: block; }
+.heat td { padding: 0; text-align: center; }
+.heat td > div, .heat td > input { --bg: color-mix(in oklab, var(--heat-end) calc(5% + var(--v, 0) * 95%), var(--paper)); display: grid; place-items: center; width: 100%; height: 44px; padding: 0; border: 0; border-radius: 2px; background: var(--bg); color: var(--ink); font: 400 var(--size-m)/1 var(--text); text-align: center; transition: background-color var(--quick); }
+.heat .low, .heat .high { box-shadow: inset 0 0 0 2px var(--ink); }
+.heat input { appearance: textfield; -moz-appearance: textfield; min-width: 48px; cursor: text; }
+.heat input::-webkit-inner-spin-button { display: none; }
+@media (hover: hover) { .heat input:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
+.plain { max-width: 760px; border-spacing: 0; }
+.plain :is(th, td) { padding: var(--gap-3) var(--gap-4) var(--gap-3) 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: top; }
+.plain thead th { color: var(--soft); }
+
+.tool > .scroll.block { margin-top: var(--gap-6); }
+.block > p + .scroll { margin-top: var(--gap-5); }
+
+/* the term */
+.year { margin: 0; padding: 1.75rem 0 0; }
+.year .plot { position: relative; height: 220px; border-bottom: 1px solid var(--soft); touch-action: pan-y; }
+.year svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.year .area { fill: color-mix(in oklab, var(--mark-gain) 22%, var(--paper)); }
+.year .line { fill: none; stroke: var(--mark-gain); stroke-width: 2; stroke-linejoin: round; }
+.year .rule { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--soft); }
+.year .rule span { position: absolute; left: 0; bottom: 1px; z-index: 1; font-variant-numeric: tabular-nums; }
+.year .note { position: absolute; translate: -50% 0; font-size: var(--size-s); white-space: nowrap; }
+.year .hair { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--ink); pointer-events: none; z-index: 2; }
+.year .hair::before { content: ''; position: absolute; left: -5.5px; top: calc(var(--y) - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--mark-gain); border: 2px solid var(--paper); }
+.year .hair output { position: absolute; left: 10px; bottom: 10px; padding: 2px var(--gap-2); background: var(--paper); font: 400 var(--size-s)/1.5 var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.year .hair.end output { left: auto; right: 10px; }
+.year .months { position: relative; height: 1.75rem; font-size: .8125rem; color: var(--soft); }
+.year .months span { position: absolute; top: 6px; }
+@media (max-width: 700px) { .year .note { display: none; } .year .plot { height: 170px; } }
+
+.cal .folded > :first-child + * { margin-top: var(--gap-4); }
+.entry > * { min-width: 0; }
+.entry { display: grid; grid-template-columns: 48px 5.5rem minmax(0, 1fr) auto; gap: var(--gap-1) var(--gap-4); align-items: center; min-height: 52px; padding: var(--gap-2) 0; border-top: 1px solid var(--line); }
+.entry:last-child { border-bottom: 1px solid var(--line); }
+.entry label { display: block; cursor: pointer; }
+.entry small { display: block; }
+.entry .tag { color: var(--soft); font-size: var(--size-s); white-space: nowrap; }
+.entry.club { grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
+#boslar .entry.club { grid-template-columns: 8.5rem minmax(0, 1fr) auto; }
+.entry .when { position: relative; display: flex; align-items: flex-end; gap: var(--gap-3); margin-top: var(--gap-1); }
+.entry .when .pick { width: 11rem; margin: 0; }
+.entry .btn[data-ok], .entry .btn[data-sure] { min-width: 5.5rem; }
+.entry.term { grid-template-columns: minmax(0, 1fr) auto; }
+.entry.term .pick { margin: 0; }
+.entry.term > div { position: relative; display: grid; align-items: center; grid-template-columns: 13rem auto; gap: var(--gap-2) var(--gap-3); }
+@media (max-width: 640px) { .entry { grid-template-columns: 48px 5rem minmax(0, 1fr); gap: var(--gap-1) var(--gap-3); } .entry > .tag { display: none; } .entry.club { grid-template-columns: 5rem minmax(0, 1fr); } #boslar .entry.club { grid-template-columns: minmax(0, 1fr) auto; } #boslar .entry.club > :first-child { grid-column: 1 / -1; } .entry.term { grid-template-columns: minmax(0, 1fr); } .entry.term > div { grid-template-columns: minmax(0, 1fr) auto; } }
+@media (max-width: 640px) { .entry .when { flex-wrap: wrap; } .entry .when .pick { width: 100%; } }
+@media (max-width: 360px) { .entry { grid-template-columns: 44px 4.25rem minmax(0, 1fr); gap: var(--gap-1) var(--gap-2); } }

@@ -1,0 +1,47 @@
+/* The printed plan. pdf.js paints it from backgrounds, top and bottom rules and words, so it uses nothing else: no letter spacing, no pictures. */
+.planbar, .desk { width: 100%; max-width: 794px; margin: 0 auto; }
+.planbar .form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.planbar > .acts { margin: var(--gap-5) 0; }
+#paper { --k: 1; width: calc(794px * var(--k)); height: calc(1122px * var(--k)); overflow: hidden; box-shadow: 0 1px 2px #0002, 0 10px 40px #0000001f; }
+#sheet { color-scheme: light; --quiet: #5B6159; --hair: #D9D7CD; display: flex; flex-direction: column; gap: 20px; width: 794px; height: 1122px; padding: 44px 56px 32px; overflow: hidden; transform: scale(var(--k)); transform-origin: 0 0; background: #fff; color: #20241F; font: 400 14px/1.5 var(--text); }
+#sheet p { margin: 0; }
+#sheet :is(h1, h2, b, small) { letter-spacing: 0; }
+#sheet h1 { font: 400 42px/1.12 var(--display); margin: -2px 0 -10px; overflow-wrap: anywhere; }
+#sheet h2 { font: 400 17px/1.3 var(--display); margin: 0 0 8px; }
+#sheet small { font-size: 12.5px; color: inherit; }
+#sheet [hidden] { display: none; }
+.sh0 { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--quiet); }
+.shx { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.shb { display: grid; grid-template-columns: 1.3fr .7fr 1.35fr; gap: 12px 18px; padding: 13px 0 14px; border-top: 1px solid #20241F; border-bottom: 1px solid #20241F; }
+.shb .all { grid-column: 1 / -1; }
+.shb :is(small, b) { display: block; } #sheet .shb small { color: var(--quiet); }
+.shb b { font: 400 19px/1.3 var(--display); }
+.sh2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; }
+#sheet .shn { font-size: 16px; margin-bottom: 6px; line-height: 1; } .shn b { font: 400 60px/1 var(--display); }
+.shd { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; border-bottom: 1px solid var(--hair); }
+.shd div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; height: 108px; color: var(--quiet); font-variant-numeric: normal; }
+.shd i { display: block; width: 11px; min-height: 2px; border-radius: 3px 3px 0 0; background: #BAC6BC; }
+.shd .me { color: #20241F; font-weight: 600; } .shd .me i { background: #BF3A24; }
+#sheet .sht { margin-top: 6px; font-size: 12.5px; color: var(--quiet); }
+#sheet ul { list-style: none; margin: 0; padding: 0; }
+#sheet li { display: grid; grid-template-columns: 14px 1fr; gap: 6px; padding: 3px 0; font-size: 13.5px; line-height: 1.42; }
+#sheet li > b { color: #B54526; } #sheet li.ok > b { color: #43705F; }
+.shf { display: grid; grid-template-columns: 150px 1fr 34px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13.5px; }
+.shf i { display: block; height: 9px; min-width: 2px; border-radius: 0 3px 3px 0; background: #17856B; } .shf span:last-child { text-align: right; }
+#sheet table { width: 100%; margin: 6px 0 8px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+#sheet td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+#sheet td:last-child { padding-right: 0; text-align: right; }
+#sheet .shr { margin-top: 0; } #sheet .shr td { white-space: nowrap; } #sheet .shr td:nth-child(2) { width: 100%; white-space: normal; } #sheet .shr small { display: block; color: var(--quiet); }
+.shs { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: auto; font-size: 12.5px; color: var(--quiet); }
+.shs div { margin-top: 42px; padding-top: 6px; border-top: 1px solid #20241F; }
+#sheet .she { font-size: 12px; line-height: 1.4; color: var(--quiet); }
+#sheet h1.long { font-size: 30px; }
+#sheet.tight { gap: 12px; padding-top: 32px; padding-bottom: 24px; line-height: 1.42; } #sheet.tight h1.long { font-size: 25px; } #sheet.tight .shs div { margin-top: 28px; } #sheet.tight td { padding-top: 4px; padding-bottom: 4px; } #sheet.tight .shn b { font-size: 48px; }
+#sheet.dense { gap: 10px; padding-top: 28px; font-size: 13px; line-height: 1.38; } #sheet.dense :is(li, .shf, table) { font-size: 12.5px; } #sheet.dense li { padding: 1.5px 0; line-height: 1.36; } #sheet.dense td { padding-top: 3px; padding-bottom: 3px; } #sheet.dense :is(h2) { margin-bottom: 4px; } #sheet.dense small { font-size: 11.5px; } #sheet.dense .shb { padding: 9px 0 10px; } #sheet.dense .shs div { margin-top: 22px; } #sheet.dense .she { font-size: 11px; }
+@page { size: A4; margin: 0; }
+@media print {
+  html:has(#p-plan) { background: #fff; scrollbar-gutter: auto; } body:has(#p-plan) { min-height: 0; background: #fff; }
+  body:has(#p-plan) > :not(#icerik), .planbar, .looks { display: none !important; }
+  #p-plan { max-width: none; padding: 0; } .desk { max-width: none; margin: 0; } #paper { --k: 1 !important; box-shadow: none; } #sheet { transform: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@media (max-width: 480px) { .planbar .form { grid-template-columns: minmax(0, 1fr); } }
