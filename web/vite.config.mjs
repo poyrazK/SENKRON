@@ -47,12 +47,15 @@ const calc = single => ({
   },
 });
 
+// On the dev server the site opens in day colours. What we build still follows the device of the visitor
+const day = { name: 'day', apply: 'serve', transformIndexHtml: html => html.replace('<html lang="tr">', '<html lang="tr" data-theme="light">') };
+
 export default defineConfig(({ mode }) => {
   const single = mode === 'single';
   return {
     base: './',
     define: { __LOOKS__: JSON.stringify(!single) },
-    plugins: [calc(single)],
+    plugins: [calc(single), day],
     server: { port: 5180, strictPort: true },
     build: { outDir: single ? 'dist-single' : 'dist', target: 'es2023', cssTarget: ['chrome123', 'safari17.5', 'firefox120'], assetsInlineLimit: single ? 1e8 : 0, cssCodeSplit: false, modulePreload: false, chunkSizeWarningLimit: 5000, rollupOptions: { output: { codeSplitting: single ? false : { groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]/ }] } } } },
   };

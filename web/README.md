@@ -3,7 +3,7 @@
 Built with Vite and TypeScript, without a UI framework. The calculation files in the folder above are used unchanged; the old page there keeps working.
 
     npm install
-    npm run dev            # http://localhost:5180, the old page is at /old/
+    npm run dev            # http://localhost:5180, always in day colours, the old page is at /old/
     npm run build          # dist/: the site, with the old page in old/ for the comparisons
     npm run build:single   # dist-single/kampus-nabzi.html: one file that opens with a double click
 

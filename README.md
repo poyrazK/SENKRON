@@ -4,9 +4,9 @@ Finds the place and hour that bring the most students to an event at Atatürk Un
 
 ## Run
 
-The website: https://poyrazk.github.io/kampus-nabzi/. Its code is in `web/` (see [web/README.md](web/README.md)), and every push to `main` that passes the tests puts it online (`.github/workflows/pages.yml`).
+The website: https://poyrazk.github.io/SENKRON/. Its code is in `web/` (see [web/README.md](web/README.md)), and every push to `main` that passes the tests puts it online (`.github/workflows/pages.yml`).
 
-The older page has the same advice and needs nothing: open `index.html` in a browser, no install, no server and no internet (only the fonts come from the web). It is also online at https://poyrazk.github.io/kampus-nabzi/old/.
+The older page has the same advice and needs nothing: open `index.html` in a browser, no install, no server and no internet (only the fonts come from the web). It is also online at https://poyrazk.github.io/SENKRON/old/.
 
 Tests: `node --test tests/*.test.mjs` (about a minute). `tests/sense.test.mjs` tries every kind of event with every audience and fails when a number makes no sense.
 
