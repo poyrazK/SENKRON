@@ -1,5 +1,6 @@
 // Canlı kampüs: one day of the whole campus. The opening is the same picture with other words on it.
 import './live.css';
+import { relight } from '../clay/controls';
 import { theWeek } from '../core/clubs';
 import { E, M, isCurrent, newJob } from '../core/engine';
 import { catOptions, clock, esc, num, options, round } from '../core/format';
@@ -120,7 +121,7 @@ const loop = (now: number): void => {
 /** The scene and the header stand under the sky of that hour, and their words change with it. */
 const paint = (dark: number, storm: boolean): void => {
   const k = Math.round(dark * 100) / 100, c = skyAt(k, storm).map(v => Math.round(v * 255)).join(); if (c === sky) return; sky = c; const top = document.getElementById('top')!;
-  for (const e of [$('lScene'), top]) e.style.setProperty('--sky', `rgb(${c})`); if (night !== k > .56) { night = k > .56; for (const e of [$('lScene'), top]) e.style.colorScheme = night ? 'dark' : 'light'; band = ''; }
+  for (const e of [$('lScene'), top]) e.style.setProperty('--sky', `rgb(${c})`); if (night !== k > .56) { night = k > .56; for (const e of [$('lScene'), top]) { e.style.colorScheme = night ? 'dark' : 'light'; relight(e); } band = ''; }
 };
 
 const say = (): void => {

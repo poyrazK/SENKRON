@@ -92,6 +92,8 @@ const readForm = (e: HTMLElement): Form => {
 };
 /** A control has a new state. */
 export const refresh = (e: Element | null): void => { if (e) pieces.get(e)?.update(); };
+/** Day has turned to night, or back, in this part of the page. */
+export const relight = (part: Element): void => { for (const [e, p] of pieces) if (part.contains(e)) p.update(true); };
 const near = new IntersectionObserver(l => { for (const e of l) { const p = pieces.get(e.target); if (p) { p.seen = e.isIntersecting; if (p.seen && p.dirty) kiln?.wake(p); } } }, { rootMargin: '700px' }), sizes = new ResizeObserver(l => { for (const e of l) { const p = pieces.get(e.target); if (p) p.update(true); } });
 /** The place of the key in a tray, so that it can slide when the tray is drawn anew. */
 const form = (root: ParentNode): void => {
@@ -119,7 +121,7 @@ export const startControls = (): void => {
   document.addEventListener('pointerdown', e => { if (e.button) return; held = hostOf(e); if (held && !(held.host as HTMLButtonElement).disabled) { held.point(e.pointerType !== 'touch', e.clientX, e.clientY); held.hold(true); } }, { passive: true });
   const up = () => { held?.hold(false); held = undefined; }; for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, up, { passive: true });
   document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { const p = hostOf(e); if (p) { p.hold(true); setTimeout(() => p.hold(false), 110); } } });
-  const relight = () => { if (!kiln) return; kiln.light(isDark()); for (const p of pieces.values()) p.update(true); }; new MutationObserver(relight).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', relight); addEventListener('resize', () => { if (kiln && Math.min(2, devicePixelRatio || 1) !== kiln.ratio) relight(); });
+  const theme = () => { if (!kiln) return; kiln.light(isDark()); for (const p of pieces.values()) p.update(true); }; new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme); addEventListener('resize', () => { if (kiln && Math.min(2, devicePixelRatio || 1) !== kiln.ratio) theme(); });
   const flat = () => { document.documentElement.classList.remove('fired'); for (const p of pieces.values()) p.remove(); pieces.clear(); kiln = null; };
   const fire = () => void import('./kiln').then(async m => { const k = new m.Kiln(calm, flat); if (!await k.ready()) throw new Error('shader'); make3 = m; kiln = k; kiln.light(isDark()); document.documentElement.classList.add('fired'); form(document.body); (globalThis as { kiln3?: unknown }).kiln3 = kiln; }).catch(e => { console.warn('The controls stay flat', e); flat(); });
   if ('requestIdleCallback' in window) requestIdleCallback(fire, { timeout: 1200 }); else setTimeout(fire, 300);

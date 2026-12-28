@@ -117,7 +117,7 @@ export class Piece {
     this.dirty = false; const w = this.host.offsetWidth, h = this.host.offsetHeight; if (!w || !h) return; const f = this.read(), r = this.kiln.ratio, W = w + 2 * PAD, H = h + 2 * PAD, cw = Math.ceil(W * r), ch = Math.ceil(H * r);
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; } if (this.wide !== w || this.tall !== h) { this.wide = w; this.tall = h; this.canvas.style.cssText = `left:${-PAD - this.host.clientLeft}px;top:${-PAD - this.host.clientTop}px;width:${W}px;height:${H}px`; }
     const at = this.springs().map(s => +s.x.toFixed(3)), rest = this.springs().every(s => s.x === s.to) && !this.over && !this.down;
-    this.kiln.bake(this.pen, cw, ch, W, H, w, h, f, at, this.px, this.py, rest); this.host.classList.add('made');
+    this.kiln.bake(this.pen, cw, ch, W, H, w, h, f, at, this.px, this.py, rest, this.kiln.darkAt(this.host)); this.host.classList.add('made');
     if (f.kind === KEY) { const y = this.press.x * TRAVEL - this.hover.x * .45; this.host.style.setProperty('--sink', y.toFixed(2) + 'px'); }
   }
   remove(): void { this.canvas.remove(); this.host.classList.remove('made'); this.host.style.removeProperty('--sink'); }
@@ -135,7 +135,9 @@ export class Kiln {
   }
   /** Translates the shaders without holding up the page. False = this computer cannot draw them. */
   async ready(): Promise<boolean> { for (const m of this.forms) { this.mesh.material = m; await this.gl.compileAsync(this.scene, this.eye); } this.gl.setSize(4, 4, false); for (const m of this.forms) { this.mesh.material = m; this.gl.render(this.scene, this.eye); } return !this.lost && !this.gl.getContext().isContextLost(); }
-  light(dark: boolean): void { this.dark = dark ? 1 : 0; this.ratio = Math.min(2, Math.max(1, devicePixelRatio || 1)); this.u.uDark.value = this.dark; for (const [k, c] of [['uFloor', FLOOR], ['uPaper', PAPER], ['uInk', INK]] as const) this.u[k].value.set(...c[this.dark]); }
+  light(dark: boolean): void { this.dark = dark ? 1 : 0; this.ratio = Math.min(2, Math.max(1, devicePixelRatio || 1)); }
+  /** Day or night where this control stands: the live campus keeps its own hour, whatever the theme of the page is. */
+  darkAt(host: HTMLElement): number { const s = getComputedStyle(host).colorScheme; return s === 'dark' ? 1 : s === 'light' ? 0 : this.dark; }
   wake(p: Piece): void { this.awake.add(p); if (!this.frame && !this.lost) { this.last = performance.now(); this.frame = requestAnimationFrame(this.turn); } }
   /** Pieces that have just been put on the page are drawn before the page is painted, so that nothing flickers. */
   now(list: Piece[]): void { for (const p of list) if (p.seen && p.dirty && !this.lost) p.draw(); }
@@ -144,11 +146,11 @@ export class Kiln {
     for (const p of this.awake) { if (!p.host.isConnected) { this.awake.delete(p); continue; } const moving = p.tick(dt); if (!p.seen) { if (!moving) this.awake.delete(p); continue; } if (p.dirty) { if (performance.now() > end) { more = true; continue; } p.draw(); } if (moving) more = true; else this.awake.delete(p); }
     if (more) this.frame = requestAnimationFrame(this.turn);
   };
-  bake(pen: CanvasRenderingContext2D, cw: number, ch: number, W: number, H: number, w: number, h: number, f: Form, [press, hover, on, x, half, turn]: number[], px: number, py: number, rest: boolean): void {
-    const key = rest ? [f.kind, f.tone, f.round, w, h, press, on, x, half, turn, f.glyph, this.dark, this.ratio].join() : '', kept = rest && this.shelf.get(key); pen.clearRect(0, 0, cw, ch); if (kept) { pen.drawImage(kept, 0, 0); return; }
+  bake(pen: CanvasRenderingContext2D, cw: number, ch: number, W: number, H: number, w: number, h: number, f: Form, [press, hover, on, x, half, turn]: number[], px: number, py: number, rest: boolean, dark: number): void {
+    const key = rest ? [f.kind, f.tone, f.round, w, h, press, on, x, half, turn, f.glyph, dark, this.ratio].join() : '', kept = rest && this.shelf.get(key); pen.clearRect(0, 0, cw, ch); if (kept) { pen.drawImage(kept, 0, 0); return; }
     const fine = this.ratio > 1.4 ? 1.5 : 2, gw = Math.ceil(cw * fine), gh = Math.ceil(ch * fine);          // drawn larger than it is shown, for smooth edges
     if (gw > this.size[0] || gh > this.size[1]) { this.size = [Math.max(gw, this.size[0]), Math.max(gh, this.size[1])]; this.gl.setSize(this.size[0], this.size[1], false); }
-    const u = this.u; u.uCanvas.value.set(W, H); u.uBox.value.set(w, h); u.uPtr.value.set(px, py); u.uSlot.value.set(x, half); u.uScale.value = this.ratio * fine; this.mesh.material = this.forms[f.kind]; u.uRound.value = Math.min(f.round, h / 2, w / 2); u.uPress.value = press; u.uHover.value = hover; u.uOn.value = on; u.uGlyph.value = f.glyph; u.uTurn.value = turn; u.uHasSlot.value = f.slot ? 1 : 0; u.uTone.value.set(...TONES[f.tone][this.dark]);
+    const u = this.u; u.uCanvas.value.set(W, H); u.uBox.value.set(w, h); u.uPtr.value.set(px, py); u.uSlot.value.set(x, half); u.uScale.value = this.ratio * fine; this.mesh.material = this.forms[f.kind]; u.uRound.value = Math.min(f.round, h / 2, w / 2); u.uPress.value = press; u.uHover.value = hover; u.uOn.value = on; u.uGlyph.value = f.glyph; u.uTurn.value = turn; u.uHasSlot.value = f.slot ? 1 : 0; u.uTone.value.set(...TONES[f.tone][dark]); u.uDark.value = dark; for (const [k, c] of [['uFloor', FLOOR], ['uPaper', PAPER], ['uInk', INK]] as const) u[k].value.set(...c[dark]);
     this.gl.setViewport(0, 0, gw, gh); this.gl.setScissor(0, 0, gw, gh); this.gl.setScissorTest(true); this.gl.clear(); this.gl.render(this.scene, this.eye); pen.imageSmoothingQuality = 'high'; pen.drawImage(this.gl.domElement, 0, this.size[1] - gh, gw, gh, 0, 0, cw, ch); this.drawn++;
     if (rest) { if (this.shelf.size > 160) this.shelf.clear(); const c = document.createElement('canvas'); c.width = cw; c.height = ch; c.getContext('2d')!.drawImage(pen.canvas, 0, 0); this.shelf.set(key, c); }
   }

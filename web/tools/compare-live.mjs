@@ -26,7 +26,16 @@ const one = async ([name, choice]) => {
   const same = (a, b, where) => { const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])], wrong = keys.filter(k => a[k] !== b[k]); seen += keys.length; bad += wrong.length; for (const k of wrong.slice(0, 3)) console.log(`   DIFFERENT ${name}, ${where}, ${k}\n     old: ${String(a[k]).slice(0, 200)}\n     new: ${String(b[k]).slice(0, 200)}`); return wrong.length; };
   let wrong = 0; for (const t of HOURS) wrong += same(...await Promise.all(pages.map(p => at(p, t))), `at ${t}`);
   // the numbers on the picture, once it has come to rest
-  for (const t of [9.9, 12.8, 19.6]) { await Promise.all(pages.map(p => at(p, t))); await pages[1].waitForTimeout(500); const b = await pages[1].evaluate(() => Object.fromEntries([...document.querySelectorAll('#lNames button')].map(e => [e.dataset.place, e.classList.contains('event') ? /: ([\d.]+)$/.exec(e.textContent)?.[1] || '' : e.lastElementChild.textContent]))); wrong += same(await pages[0].evaluate(l => Object.fromEntries(l.map(p => [p, insideOld(p) ? Math.round(insideOld(p)).toLocaleString('tr-TR') : ''])), Object.keys(b)), b, `names at ${t}`); }
+  for (const t of [9.9, 12.8, 19.6]) {
+    await Promise.all(pages.map(p => at(p, t))); let a, b;
+    for (let again = 0; again < 8; again++) {          // a busy computer draws the numbers late, which is not a difference: read again before saying so
+      await pages[1].waitForTimeout(500);
+      b = await pages[1].evaluate(() => Object.fromEntries([...document.querySelectorAll('#lNames button')].map(e => [e.dataset.place, e.classList.contains('event') ? /: ([\d.]+)$/.exec(e.textContent)?.[1] || '' : e.lastElementChild.textContent])));
+      a = await pages[0].evaluate(l => Object.fromEntries(l.map(p => [p, insideOld(p) ? Math.round(insideOld(p)).toLocaleString('tr-TR') : ''])), Object.keys(b));
+      if (Object.keys(b).every(k => a[k] === b[k])) break;
+    }
+    wrong += same(a, b, `names at ${t}`);
+  }
   // places: the old page is asked through its own variables, the new one through its names
   const events = await pages[1].evaluate(() => [...document.querySelectorAll('#lNames .event')].map(e => e.dataset.place));
   for (const place of [...PLACES, ...events]) { await pages[0].evaluate(p => pickOld(p), place); await pages[1].evaluate(p => document.querySelector(`#lNames [data-place="${p}"]`).click(), place); for (const t of [8.8, 12.8, 19.5]) wrong += same(...await Promise.all(pages.map(p => at(p, t))), `${place} at ${t}`); }
@@ -37,5 +46,5 @@ const one = async ([name, choice]) => {
   for (const p of pages) await p.evaluate(() => document.querySelector('#lDays [data-i="2"]').click()); await Promise.all(pages.map(p => p.waitForFunction(() => document.querySelector('#lDays [data-i="2"]').getAttribute('aria-pressed') === 'true' && !document.querySelector('.live[aria-busy]'), null, { timeout: 30000 }))); await pages[0].waitForTimeout(400); wrong += same(...await Promise.all(pages.map(p => at(p, 12.8))), 'another day');
   console.log(`${wrong ? 'DIFFERENT' : 'same     '} ${name}: ${(await pages[1].evaluate(() => document.getElementById('lTitle').textContent))}`); for (const p of pages) await p.context().close();
 };
-await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) await one(j).catch(e => { bad++; console.log(j[0], 'FAILED', e.message.split('\n')[0]); }); }));
+await Promise.all(Array.from({ length: +(process.env.JOBS || 4) }, async () => { for (let j; (j = jobs.shift());) await one(j).catch(e => { bad++; console.log(j[0], 'FAILED', e.message.split('\n')[0]); }); }));
 await browser.close(); console.log(`${seen} values compared, ${bad} different, ${Math.round((Date.now() - began) / 1000)} s`); process.exit(bad ? 1 : 0);
