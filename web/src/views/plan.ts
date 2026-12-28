@@ -9,7 +9,7 @@ import { aftermath, hoursOf, itself, needWeek, sceneOf } from '../core/clubs';
 import { E, M, Pool, isCurrent, newJob } from '../core/engine';
 import { clock, dayName, esc, facName, lowerFirst, num, round, seats, targetName } from '../core/format';
 import { S, save, told } from '../core/state';
-import { RARE } from '../core/words';
+import { RARE, sizeHint } from '../core/words';
 import type { Any } from '../core/types';
 import { sectionOf } from '../nav';
 import { $ } from '../ui/parts';
@@ -50,8 +50,8 @@ const run = async (): Promise<void> => {
     : `<p>${o.credit ? 'Ders kredisi veren etkinlik için stant gerekmez.' : P.full.every(Boolean) ? 'Salon zaten doluyor, stant gerekmez.' : P.often.every((q: number, i: number) => P.full[i] || q >= RARE) ? 'Salon sık sık kendiliğinden doluyor, stant kurmaya değmez.' : 'Stant kurmaya değmez. Tanıtımı başka yoldan yapın.'}</p>`;
 
   /* why this day and hour */
-  const all = reasons(o, x, days.flatMap(d => d.c.ext), sc).filter(([, w]) => !w.startsWith('Mekânın yalnızca') && !w.startsWith('Duyuru için yeterli') && !((two || full < 97) && w.startsWith('Salon dolar'))), b = A.best, one = z2 ? Math.min(v.cap, round(z2.sure.one[0])) : 0, bad = all.filter(w => !w[0]).slice(0, 4);
-  const lead: [0 | 1, string] = z2 && pays(z2) ? [1, `İkinci seans yaklaşık ${num(sum - one)} kişi ekler. Tek seansta ${num(one)} kişi gelirdi.`] : good ? [1, 'Bir hafta öncesi ve sonrasındaki en iyi seçeneklerden biri.'] : [0, `En iyi seçenek yaklaşık ${num(cost)} kişi fazla getirir: ${dayName(b.date)} ${clock(b.h)}, ${esc(b.v.ad)}.`], why = [lead, ...all.filter(w => w[0]).slice(0, 5 - bad.length), ...bad];
+  const all = reasons(o, x, days.flatMap(d => d.c.ext), sc).filter(([, w]) => !w.startsWith('Mekânın yalnızca') && !w.startsWith('Duyuru için yeterli') && !((two || full < 97) && w.startsWith('Salon dolar'))), b = A.best, hint = z2 ? null : sizeHint(o, x, mine, sc), one = z2 ? Math.min(v.cap, round(z2.sure.one[0])) : 0, bad: [0 | 1, string][] = [...(hint?.use ? [[0, `Salon çok büyük: ${esc(hint.use.v.ad)} yeter, ${num(hint.use.v.cap)} kişilik.`] as [0, string]] : []), ...all.filter(w => !w[0])].slice(0, 4);
+  const lead: [0 | 1, string] = z2 && pays(z2) ? [1, `İkinci seans yaklaşık ${num(sum - one)} kişi ekler. Tek seansta ${num(one)} kişi gelirdi.`] : hint?.few ? [0, 'Bu etkinliğe çok az kişi gelir. Daha geniş bir kitleye duyurmayı düşünün.'] : good ? [1, 'Bir hafta öncesi ve sonrasındaki en iyi seçeneklerden biri.'] : [0, `En iyi seçenek yaklaşık ${num(cost)} kişi fazla getirir: ${dayName(b.date)} ${clock(b.h)}, ${esc(b.v.ad)}.`], why = [lead, ...all.filter(w => w[0]).slice(0, 5 - bad.length), ...bad];
 
   /* if something goes wrong */
   const lone = (q: Any) => seats(q.r, alone[q.r === T2.a ? 0 : 1].n), spare = two ? `<p>Bir seans yapılamazsa herkesi ötekine çağırın: 1. seansa yaklaşık <b>${num(lone(two[0]))}</b>, 2. seansa <b>${num(lone(two[1]))}</b> kişi gelir.</p>`

@@ -13,6 +13,7 @@ import { E, M, Pool, checks, isCurrent, newJob, type Check } from '../core/engin
 import { audiences, catOptions, clock, dayName, esc, facName, num, options, round, same, seats, today } from '../core/format';
 import { S, save, told } from '../core/state';
 import type { Any, EventWish, Slot } from '../core/types';
+import { FEW, sizeHint } from '../core/words';
 import { goLive, goPlan } from '../handoff';
 import { chosen, fold, more, sayMore } from '../ui/fold';
 import { arrive } from '../ui/motion';
@@ -96,7 +97,8 @@ const detail = (r: Slot): void => {
     : x.tur === 'tanitim' ? `<li><span><b>Tanıtımı güçlendirin</b> (${up(x)}).</span><button class="btn" data-promo>Dene</button></li>`
     : x.tur === 'mac' && o.cat !== 'spor' ? `<li><span><b>Maçla yarışmayın, maçı gösterin:</b> ${esc(x.ext.ad)}, ${dayName(x.ext.date)}, ${esc(x.v.ad)}, yaklaşık ${num(round(x.to))} kişi.</span></li>` : '').join('');
   $('eTitle').innerHTML = titleOf(r, sure || plan.mid.get(key));
-  $('eHead').innerHTML = `<p>${plan.typical > 5 && same(r, plan.top[0]) ? `Aynı yerde sıradan bir saat seçilse yaklaşık ${num(round(plan.typical))} kişi gelirdi.` : `${esc(r.v.ad)}, yaklaşık ${num(r.v.cap)} kişilik.`}</p><div class="acts"><button class="btn go" data-toplan>Tek sayfalık planı yazdır</button><button class="btn quiet" data-tolive>Haritada izle</button></div>`;
+  const now = plan.mid.get(key), hint = sizeHint(o, r, seats(r, now?.n ?? r.people), plan.sc);
+  $('eHead').innerHTML = `${hint ? `<div class="advise"><p>${hint.few ? `<b>${FEW}.</b> ` : ''}${hint.text}</p>${hint.target ? `<button class="btn quiet" data-wide="${hint.target}">Bunu dene</button>` : ''}</div>` : ''}<p>${plan.typical > 5 && same(r, plan.top[0]) ? `Aynı yerde sıradan bir saat seçilse yaklaşık ${num(round(plan.typical))} kişi gelirdi.` : `${esc(r.v.ad)}, yaklaşık ${num(r.v.cap)} kişilik.`}</p><div class="acts"><button class="btn go" data-toplan>Tek sayfalık planı yazdır</button><button class="btn quiet" data-tolive>Haritada izle</button></div>`;
   $('detail').innerHTML = `<div class="folds"><section>${fold('eWho', 'Kim gelir?', column(facs.map(([id, n]) => [esc(facName(id)), n, num(n)]), facs[0]?.[1] || 1, 'good'), `En çok ${facs.slice(0, 2).map(([id]) => esc(facName(id))).join(', ')}`)}</section>
     <section id="eHow">${fold('eWay', 'Nasıl gelirler?', `<div class="split">${parts.map(p => `<i style="flex:${p[1] / r.demand};background:var(--mark-${p[2]})"></i>`).join('')}</div><ul class="parts">${parts.map(p => `<li><i style="background:var(--mark-${p[2]})"></i>${p[0]} <b>${num(p[1])}</b></li>`).join('')}</ul>`, parts[0] ? `${parts[0][0]} ${num(parts[0][1])}` : '')}</section></div>
     <div class="advice folds"><section id="evTrust"></section><section id="evAsk"></section><section id="evLen"></section><section id="evTwice"></section><section id="evSpare"></section>
@@ -158,6 +160,7 @@ const press = (e: Event): void => {
   if (d.high) { choose([...plan.top, plan.high][+d.high]); $('eTitle').focus(); return; }
   if (d.len) { const [dur, date, h, v] = d.len.split('|'); S.dur = +dur; want = { date, h: +h, v }; return again(); }
   if (d.answer) { const to = answer(plan.o, r, plan.ask[slotKey(r)], d.answer); want = to && { date: to.date, h: to.h, v: to.v.id }; return again(); }
+  if (d.wide) { S.target = d.wide; return again(); }
   if (d.theme2) { S.cat2 = d.theme2; return again(); }
   if ('promo' in d) { S.promo = 'guclu'; again(); }
 };

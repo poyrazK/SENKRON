@@ -27,7 +27,7 @@ export const reasons = (o: EventWish, r: Slot, around: Any[], sc: Scene): [ok: 0
   }
   if (o.duyuru && !o.credit) why.push(noticeText(o, r.date));
   if (r.near > 200 && !c.weekend) why.push([1, `Dersi yeni biten ya da az sonra başlayacak yaklaşık ${num(round(r.near))} öğrenci zaten kampüste.`]);
-  if (r.fill > .97) why.push([0, `Salon dolar. İlgi ${num(round(r.demand))} kişi, yer ${num(r.v.cap)} kişi.`]); else if (r.fill < .35 && r.v.cap > 300) why.push([0, `Mekânın yalnızca ${pct(r.fill)} kadarı dolar, boş görünebilir.`]);
+  if (r.fill > .97) why.push([0, `Salon dolar. İlgi ${num(round(r.demand))} kişi, yer ${num(r.v.cap)} kişi.`]); else if (r.fill < .35 && r.v.cap > 100 && !r.v.meydan) why.push([0, `Mekânın yalnızca ${pct(r.fill)} kadarı dolar, boş görünebilir.`]);
   if (c.weekend) why.push([0, 'Hafta sonu: şehirdeki öğrencilerin çoğu tek bir etkinlik için kampüse gelmez.']);
   if (r.v.open && c.chance >= .03) why.push([0, `${badSky(c)} ihtimali yaklaşık ${pct(c.chance)}: olursa çoğu kişi açık havaya gelmez. Beklenen sayı bunu hesaba katar.`]);
   else if (!r.v.open && !c.cold && c.chance >= .1 && o.env !== 'in' && M.venues.some((v: Any) => v.open && v.fit[o.cat] >= .8)) why.push([1, `Kapalı yer: yağmur ihtimali (yaklaşık ${pct(c.chance)}) sorun olmaz.`]);

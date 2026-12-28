@@ -13,6 +13,7 @@ const CASES = [
   ['etkinlik', 'questions', { ...ev, cat: 'kariyer', target: 'tip', env: 'in', from: '2027-04-19' }, [click('[data-answer]', 1)]],
   ['etkinlik', 'two sessions', { ...ev, cat: 'muzik', from: '2027-04-05', promo: 'guclu' }, [click('[data-two]')]],
   ['etkinlik', 'higher number', { ...ev, cat: 'yemek', env: 'out', from: '2027-04-05', promo: 'guclu' }, [click('[data-high]')]],
+  ['etkinlik', 'too few people', { ...ev, target: 'muh:Makine', from: '2027-04-05' }, [click('[data-wide]')]],
   ['etkinlik', 'open air', { ...ev, cat: 'yemek', env: 'out', from: '2027-05-03', dur: 3 }, [click('#picks button', 2)]],
   ['etkinlik', 'snow, ticket', { ...ev, cat: 'sinema', from: '2027-02-15', kar: true, paid: true }, [click('#grid button', 40)]],
   ['etkinlik', 'credit', { ...ev, cat: 'seminer', target: 'muh', credit: 'muh', from: '2027-04-19', days: 7 }, [set('#cat2', 'kariyer'), set('#duyuru', '2027-04-15')]],
@@ -54,7 +55,7 @@ const read = isNew => {
   const marks = () => { const m = isNew ? document.querySelector('.planmap')?.marks?.() : globalThis.oldMarks?.(); parts['on the map'] = [...new Set(m || ['(none)'])].filter(t => !t.startsWith('Afiş yeri')).sort().join('\n'); };          // a poster next to a stand is one mark, and how near depends on the zoom
   if (id === 'etkinlik') {
     const g = [...document.querySelectorAll('#grid button')]; put('the list', '#picks'); parts['every hour'] = g.map(b => isNew ? b.getAttribute('aria-label') : b.title).join('\n'); parts['hour on'] = g.findIndex(b => b.matches('.on')) + '';
-    const d = $('#detail'); if (isNew) { put('title', '#eTitle'); put('lead', '#eHead p'); put('how they come', '#eHow .parts'); byHead(d); } else if (d.children.length) { put('title', '#detail h3'); put('lead', '#detail h3 + p'); put('how they come', '#detail .keys'); byHead(d, 1); } else { parts.title = 'Uygunyeryok'; parts.lead = parts['how they come'] = '(no element)'; }
+    const d = $('#detail'); if (isNew) { put('title', '#eTitle'); put('lead', '#eHead > p'); put('advice on the size', '#eHead .advise'); put('how they come', '#eHow .parts'); byHead(d); } else if (d.children.length) { put('title', '#detail h3'); put('lead', '#detail h3 + p'); put('advice on the size', '#detail .advise'); put('how they come', '#detail .keys'); byHead(d, 1); } else { parts.title = 'Uygunyeryok'; parts.lead = parts['advice on the size'] = parts['how they come'] = '(no element)'; }
     list('buttons', '#detail button, #eHead button', data); parts.buttons = parts.buttons.split('\n').filter(b => b !== '{}').sort().join('\n'); if (d.children.length) marks();
   } else if (id === 'stant') {
     const all = isNew ? ['#sTitle', '#sHead', '#sSureBox', '#sPlan .shifts', '#sBad'].map(q => $(q)) : [...$('#standOut').children].slice(0, [...$('#standOut').children].findIndex(e => /^Sonraki/.test(e.textContent))); parts['the plan'] = plain(all.map(text).join(''));

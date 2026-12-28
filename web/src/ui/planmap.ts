@@ -7,7 +7,7 @@ import { MAP, skyAt } from '../live/stage';
 import { calm } from './hall';
 
 export interface Mark { x: number; y: number; t: string }
-const MIN = .12, MAX = 3, NEAR = 20, BIG = ['muh', 'edb', 'tip', 'huk', 'spr'], HUBS = [['kutup', 'Kütüphane'], ['yemek', 'Yemekhane']];
+const MIN = .12, MAX = 3, NEAR = 20, BIG = ['muh', 'edb', 'tip', 'huk', 'spr'], HUBS = [['kutup', 'Kütüphane'], ['yemek', 'Merkezi yemekhane']];
 export const isDark = (): boolean => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 
 export class PlanMap {

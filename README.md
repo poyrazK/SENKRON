@@ -8,7 +8,7 @@ The website: https://poyrazk.github.io/kampus-nabzi/. Its code is in `web/` (see
 
 The older page has the same advice and needs nothing: open `index.html` in a browser, no install, no server and no internet (only the fonts come from the web). It is also online at https://poyrazk.github.io/kampus-nabzi/old/.
 
-Tests: `node --test tests/engine.test.mjs` (about half a minute)
+Tests: `node --test tests/*.test.mjs` (about a minute). `tests/sense.test.mjs` tries every kind of event with every audience and fails when a number makes no sense.
 
 ## Files
 
@@ -33,7 +33,17 @@ Tests: `node --test tests/engine.test.mjs` (about half a minute)
 - *Dorms*: the dorms have a fixed number of beds, so more students means more who live in the city: 32% live in the dorms by the campus, 68% come from the city (`homes`).
 - *Timetables*: engineering has the published ones. The others could not be reached, so each class gets a week that is typical for its subject and year (`ders` in `model.js`): how many days are lectures, half days, laboratory, studio, clinic, practice in town, or free. Medicine has about 30 class hours a week, most lecture faculties 18 to 20, like the published engineering ones (19). The days are shuffled and get their hours at random, with noon classes and a lighter Friday as in engineering. Every trial draws them again, so no advice rests on one made-up week. The "Ders saatleri" tab shows every school and says which ones are estimates.
 
-The results of measurements quoted below (such as "in 34 events") were taken before the six newest schools were added, with 30,402 students, unless they say otherwise.
+The results of measurements quoted below (such as "in 34 events") were taken before the six newest schools were added, with 30,402 students, and before the rules in the next section, unless they say otherwise.
+
+## Numbers that make sense
+
+All of these are guesses in `model.js`, and they move in the trials like every other guess.
+
+- *Size of an event* (`kitle`, `drawOf`): an event for a small group draws a larger share of it, one for everybody a smaller share. A concert for the whole campus gets about 480 people, a play 300, a career talk for one department about 45. When fewer than 15 people would come, the page says so and offers a wider audience (`widen`).
+- *Halls* (`dolu`, `roomy`, `snug`): people in a nearly empty hall count for less, so a small group gets a small room. Ten small rooms were added for this. Nobody publishes a list, so their places and sizes are typical ones. Squares have no seats and never look that empty (`meydan`).
+- *Usual hours* (`saat.olagan`, `usual`): every kind of event has its usual hours, for example 18:30 to 20:30 for a play. Another hour must be clearly better to be advised, 10% for every hour it is away, 25% at most.
+- *Life outside class* (`gezi`, `outings`): in the evening, at weekends and in exam weeks students go to the library, the dining hall, a café or into town. On a class day the library holds up to about 2,100 of its 2,600 seats, and about 10,000 meals are eaten in four dining halls. Only the place of the main one is known (`hubs`).
+- *Who passes a spot* (`differentPeople`): every student counts once per shift, however often they walk by.
 
 ## How it works
 
@@ -43,9 +53,10 @@ The results of measurements quoted below (such as "in 34 events") were taken bef
 
 then weather, iftar, Friday prayer, late finish, ticket and venue capacity.
 
-**The hour** (`ownHour`, `moodOf` in `engine.js`, `saat` in `model.js`): there is no fixed list of good hours. Each class of students is judged by its own timetable that day and the next:
+**The hour** (`ownHour`, `moodOf` in `engine.js`, `saat` in `model.js`): each class of students is judged by its own timetable that day and the next:
 
 - An evening event (`aksam` above 0: cinema, concert, theatre) waits until the classes of the audience are over and the evening comes. A daytime event (`aksam` below 0: seminar, career, club stand) fades after working hours. Food goes with meal times.
+- The usual hours of each kind of event count as well, see above.
 - Someone without an earlier class does not come easily before 10:30, or 11:30 on a day off. More than four class hours that day make students tired. An event that takes the only lunch break loses people. A late end loses those who have a class at nine or earlier the next morning, so Friday night differs from Wednesday night.
 - `aksam` is one number per event type and `saat` holds the shared ones. They are guesses. They replace sixty guesses, six hours for each of ten types, and give nearly the same picture on a normal Wednesday.
 - The own date tab shows the other hours of the same day and names what costs people at the chosen hour (`hourCost`).
@@ -94,7 +105,7 @@ How much each one brings is a guess, so in the trials the gains move by up to 60
 
 **Who to announce to** (`announce` in `engine.js`, `tur` in `model.js`): the page names up to three faculties to visit before the event, when to go, why, and where to put up posters. A round is two helpers for two hours: posters at the doors and a few words in the classes.
 
-- A round lifts one faculty from the event's own promotion to strong promotion, for the students it reaches: almost all of a small faculty, about 40% of the biggest one. So a small faculty that likes the subject can beat a big one.
+- A round does a little more than strong promotion (`kazanc`), because students are asked in person. It works on the students it reaches: almost all of a small faculty, about 40% of the biggest one. So a small faculty that likes the subject can beat a big one.
 - The time is the two hours in the week before with the most students in class. Later rounds count less, because people need time to hear about it.
 - *Why*: free time, exams and projects, way to the hall, hour and interest of each faculty, each against the campus average (`profile`).
 - *Posters*: the places outside the faculties where most of these students walk past (`boards`).
@@ -114,14 +125,14 @@ In 34 events, the three faculties named this way bring about 25% more people tha
 - A match or concert in town takes the same share of the keen dorm students as a well promoted campus event would, times its `pull`.
 - Students keep their identity from day to day: change the date, the snow or the event and only what that changes moves.
 - Colours show where a dot is going, because eight type colours cannot be told apart at this size. "Öne çıkar" shows one student type or faculty alone.
-- Dorm students who stay in are only counted, and nobody goes out in the evening unless there is an event, a match or a concert.
+- Dorm students who stay in are only counted. In the evening and at weekends some go to the library, the dining hall, a café or into town (`gezi`).
 
 **One-page plan** ("Planı yazdır" in the own date tab, "Tek sayfalık planı yazdır" in the event tab): date, hour, hall, expected attendance, the days around it, reasons for and against, who comes, stand schedule and signature lines on one A4 page. If there is too much text, reasons in favour are left out first and reasons against always stay. Opened as a file, the page prints and saves a PDF. Inside claude.ai it only saves a PDF, because printing is blocked there. The PDF holds a picture of the page, so its text cannot be selected.
 
 **Confidence check** (`trustEvent`, `trustWeek`, `safeStand` in `engine.js`): repeats the comparison in 100 worlds. In each one every estimate moves at random by up to the share in `sapma` (`model.js`), all at once, and the generated timetables are drawn again. Official data stays fixed.
 
 - Event: in how many worlds is the advice the best choice or within 5% of it, and does it stay ahead when only the place, only the hour (by at least one hour) or only the day changes? The people range covers 8 of 10 worlds.
-- Shared week: both week plans stay as they were advised. In how many worlds does the joint one still bring more people? The headline shows the middle gain of these worlds. The gain under today's estimates is usually larger, because the joint plan was chosen to be best under exactly those numbers.
+- Shared week: both week plans stay as they were advised. In how many worlds does the joint one still bring more people? The headline shows the middle gain of these worlds. The separate plan of an event is shown as its joint number minus the middle difference between the two plans in the same world, so events, totals and headline add up. The gain under today's estimates is usually larger, because the joint plan was chosen to be best under exactly those numbers.
 - Stands that promote events: how many people does each stand bring in each world, on top of the ones before it? The headline is the middle one.
 - Stand: does the day plan still beat two helpers in front of the dining hall per helper hour?
 

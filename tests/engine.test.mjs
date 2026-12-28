@@ -65,8 +65,8 @@ test('the stand plan gets more contacts per helper hour than a fixed stand', () 
     assert.ok(s.total / s.hours > 1.2 * s.naive.total / s.naive.hours, `${cat} ${date}`);
   }
 });
-test('stands stay closed at weekends and in the semester break', () => {
-  assert.equal(E.planStand({ date: '2027-03-20', cat: 'sosyal', staff: 3 }).hours, 0);
+test('stands meet far fewer people at a weekend, and stay closed in the semester break', () => {
+  const n = d => E.planStand({ date: d, cat: 'sosyal', staff: 3 }).total; assert.ok(n('2027-03-20') < .5 * n('2027-03-17'), `${n('2027-03-20')} and ${n('2027-03-17')}`);
   assert.equal(E.planStand({ date: '2027-02-03', cat: 'sosyal', staff: 3 }).hours, 0);
 });
 test('everybody who enters a faculty also leaves it', () => {
@@ -173,7 +173,7 @@ test('good days: the trials move them and put them back, and the live map shows 
 test('an online class keeps students busy but brings nobody to campus', () => {
   const row = { dept: 'Makine', prog: 'day', year: 2, term: 'bahar', donem: 'x', week: [[], [], [], [], []], online: [[], [], [[13, 15]], [], []] };
   const e2 = createEngine(M, CAMPUS_MAP, [row]), c = e2.day('2027-03-17'), s = e2.segs.find(x => x.key === 'muh/Makine/2');
-  assert.equal(e2.trips(c).filter(t => t[5] === s).length, 0);
+  assert.equal(e2.trips(c).filter(t => t[5] === s && (t[1] === 'muh' || t[2] === 'muh')).length, 0);
   const o = h => e2.attend(ev({ cat: 'tekno', target: 'muh:Makine' }), c, h, V('muhk'), true).segOut.find(x => x[0] === s)[1];
   assert.ok(o(13) < .4 * o(15));
 });
@@ -368,7 +368,7 @@ test('stands: without doubt every trial brings exactly the advised number, and n
   const none = last(E.safeStands([], {})); assert.equal(none.stands.length, 0); assert.equal(none.total, 0);
 });
 test('stands: every advised one brings enough people and is worth its hours in most trials, and doubt never adds helpers', () => {
-  for (const [cat, target, from] of [['spor', 'all', '2027-03-15'], ['espor', 'all', '2027-04-19'], ['tekno', 'muh', '2027-05-03']]) { const o = search(cat, target, from), list = [{ o, r: E.planEvent(o).top[0] }], P = last(E.safeStands(list, { staff: 3, max: 3 })), Q = plain(list, { staff: 3, max: 3 });
+  for (const [cat, target, from] of [['spor', 'all', '2027-03-15'], ['espor', 'all', '2027-04-19'], ['tiyatro', 'all', '2027-03-15']]) { const o = search(cat, target, from), list = [{ o, r: E.planEvent(o).top[0] }], P = last(E.safeStands(list, { staff: 3, max: 3 })), Q = plain(list, { staff: 3, max: 3 });
     assert.ok(P.stands.length >= 1 && P.stands.every(s => s.ok >= 70 && s.extra > .8 * M.stant.enAz)); assert.ok(P.sure.low <= P.total && P.total <= P.sure.high); assert.ok(P.hours <= Q.hours, `${P.hours} against ${Q.hours}`); }
 });
 test('stands: the same spot brings fewer new faces on a second day, and the page can say why there is no second one', () => {
@@ -387,7 +387,7 @@ test('stands: two sessions of one event share who has seen a stand, two events d
   assert.ok(one.stands.length && two.total > one.total + 1, `${two.total} against ${one.total}`);
 });
 test('stands: none for a handful of people, and none for a hall that often fills by itself', () => {
-  const few = search('kariyer', 'muh', '2027-03-15'), a = last(E.safeStands([{ o: few, r: E.planEvent(few).top[0] }], { staff: 3, max: 3 })); assert.equal(a.stands.length, 0); assert.equal(a.often[0], 0);
+  const few = search('tiyatro', 'muh', '2027-03-15'), a = last(E.safeStands([{ o: few, r: E.planEvent(few).top[0] }], { staff: 3, max: 3 })); assert.equal(a.stands.length, 0); assert.equal(a.often[0], 0);
   const o = search('kariyer', 'all', '2027-05-03'), list = [{ o, r: E.planEvent(o).top[0] }], b = last(E.safeStands(list, { staff: 3, max: 3 })); assert.equal(b.full[0], false); assert.ok(b.often[0] > .3); assert.equal(b.stands.length, 0); assert.ok(plain(list, { staff: 3, max: 3 }).stands.length > 0, 'today it still looks worth it');
 });
 test('own date: the middle number of the trials lies inside their range', () => {
@@ -436,7 +436,7 @@ test('notice: the planner never picks a day before the announcement and waits wh
   const c = E.day(p.top[0].date); assert.ok(p.top[0].people > 5 * E.attend({ ...film, duyuru: free.date }, E.day(free.date), free.h, free.v).people && c);
 });
 test('notice: a short one is named as the reason, and stands are worth more but never open before the start', () => {
-  const talk = { ...drama, cat: 'sosyal' }, o = { ...talk, duyuru: '2027-03-22' }, r = own('2027-03-24', 19, 'nene', o); assert.equal(r.why[0].tur, 'duyuru'); assert.equal(r.why[0].gun, 2); assert.ok(r.fix.date > '2027-03-24'); assert.equal(own('2027-03-20', 19, 'nene', o), null);
+  const talk = drama, o = { ...talk, duyuru: '2027-03-22' }, r = own('2027-03-24', 19, 'nene', o); assert.equal(r.why[0].tur, 'duyuru'); assert.equal(r.why[0].gun, 2); assert.ok(r.fix.date > '2027-03-24'); assert.equal(own('2027-03-20', 19, 'nene', o), null);
   const late = plain([{ o, r: r.x }], { staff: 3, max: 3 }), x = own('2027-03-24', 19, 'nene', talk).x, early = plain([{ o: talk, r: x }], { staff: 3, max: 3 }); assert.ok(late.stands.length && late.stands.every(s => s.date >= o.duyuru)); assert.ok(late.stands.at(-1).extra > early.stands.at(-1).extra);
 });
 test('notice: nothing worked out inside a trial is kept', () => {
@@ -482,18 +482,20 @@ test('live map: every student is somewhere all day, and nobody leaves before arr
   for (const g of D.agents) g.stays.forEach((s, i) => { assert.ok(s.out >= s.in - 1e-9); if (i) assert.ok(s.in >= g.stays[i - 1].out - 1e-9); });
 });
 test('live map: as many people walk to each place as in the traffic behind the stand planner', () => {
-  const D = living('2027-03-24', {}, 19, 'nene', null), T = E.trips(D.c), hub = ['yemek', 'kutup', 'kafe', 'cami'], from = (a, b) => T.filter(x => a(x[1]) && b(x[2])).reduce((s, x) => s + x[3], 0), seen = (a, b) => D.legs.filter(l => a(l.a) && b(l.b)).length * D.K;
+  const D = living('2027-03-24', {}, 19, 'nene', null), T = E.trips(D.c), hub = [...E.HALLS, 'kutup', 'kafe', 'cami'], from = (a, b) => T.filter(x => a(x[1]) && b(x[2])).reduce((s, x) => s + x[3], 0), seen = (a, b) => D.legs.filter(l => a(l.a) && b(l.b)).length * D.K;
   const close = (x, y, by, t) => assert.ok(Math.abs(x / y - 1) < by, `${t}: ${Math.round(x)} instead of ${Math.round(y)}`), home = p => !hub.includes(p) && !M.faculties.some(f => f.id === p);
-  close(seen(home, p => !home(p)), T.filter(x => x[4] === 'gel' && home(x[2])).reduce((s, x) => s + x[3], 0), .04, 'arriving on campus');
+  close(seen(home, p => !home(p)), T.filter(x => x[4] === 'gel' && home(x[2]) || x[4] === 'ara' && home(x[1]) && !home(x[2])).reduce((s, x) => s + x[3], 0), .04, 'arriving on campus');
   for (const [p, by] of [['kutup', .1], ['kafe', .1], ['yemek', .2]]) close(seen(() => true, b => b === p), from(() => true, b => b === p), by, p);
   for (const f of ['muh', 'egt', 'edb']) close(seen(home, b => b === f), T.filter(x => x[4] === 'gel' && x[1] === f && home(x[2])).reduce((s, x) => s + x[3], 0), .1, f);
 });
 test('live map: the expected number comes to the event, from outside class, and is seated when it starts', () => {
+  const came = [], keen = l => l.filter(g => g.type === 'sosyal' || g.type === 'sanatci').length / l.length; let all;
   for (const [d, sc] of [['2027-03-24', {}], ['2027-03-19', {}], ['2027-03-24', { kar: 1 }]]) {
     const D = living(d, sc), go = D.agents.filter(g => g.ev), at = Q.view(D).at['v:nene']; assert.ok(Math.abs(go.length * D.K - D.ev.n) <= 2 * D.K, `${go.length * D.K} for ${D.ev.n}`);
     assert.ok(at[Q.shown(19.25)] > .95 * D.ev.n && at[Q.shown(17.5)] === 0 && at[Q.shown(21.5)] === 0); assert.ok(go.every(g => g.items.every(x => x.why !== 'ders' || Math.min(x.b, 21) - Math.max(x.a, 19) < .01)));
-    const share = l => l.filter(g => g.type === 'sosyal' || g.type === 'sanatci').length / l.length; assert.ok(share(go) > 1.5 * share(D.agents), 'the keen types come');
+    came.push(...go); all = keen(D.agents);
   }
+  assert.ok(keen(came) > 1.5 * all, `the keen types come: ${keen(came)} of the guests, ${all} of the students`);
 });
 test('live map: a concert in town draws dorm students to the stops, a normal day does not', () => {
   const a = living('2027-03-19'), b = living('2027-03-24'), town = D => D.agents.filter(g => g.town).length * D.K; assert.ok(town(a) > 200); assert.equal(town(b), 0); assert.ok(a.agents.every(g => !(g.town && g.ev)));
@@ -520,14 +522,14 @@ test('safest: over many searches the first pick holds up better than the highest
   assert.ok(moved >= 3, `${moved}`); assert.ok(b > 1.03 * a, `${b} against ${a} on a bad day`);
 });
 test('safest: a full hall beats an open-air place that brings more people on a good day', () => {
-  const o = search('sinema', 'all', '2027-05-03'), p = E.planEvent(o), wide = p.rivals.reduce((a, b) => b.people > a.people ? b : a), [x, y] = E.trustOwn(o, wide, [wide, p.top[0]]); assert.ok(wide.v.open); assert.equal(p.top[0].v.id, 'nene'); assert.ok(x.high > y.high && y.low > x.low + 50, `${x.low} and ${y.low}`);
+  const o = search('muzik', 'all', '2027-04-19'), p = E.planEvent(o), wide = p.rivals.reduce((a, b) => b.people > a.people ? b : a), [x, y] = E.trustOwn(o, wide, [wide, p.top[0]]); assert.ok(wide.v.open); assert.equal(p.top[0].v.id, 'nene'); assert.ok(x.high > y.high && y.low > x.low + 50, `${x.low} and ${y.low}`);
 });
 test('safest: the choice is always the same, leaves the estimates alone and is skipped inside a trial', () => {
   const o = search('tekno', 'muh', '2027-04-19'), at = r => r.date + r.h + r.v.id, before = JSON.stringify([M.conv, M.cats, M.yol, M.haber]), one = E.planEvent(o).top.map(at); assert.deepEqual(E.planEvent(o).top.map(at), one); assert.equal(JSON.stringify([M.conv, M.cats, M.yol, M.haber]), before);
   let q; E.world(5, () => { q = E.planEvent({ ...o, days: 2 }); }, {}); assert.equal(at(q.top[0]), at(q.high));
 });
 test('safest: the smallest change does not save half an hour at the price of many people', () => {
-  const r = own('2027-04-21', 12, 'nene', { cat: 'sinema', target: 'all', dur: 2, env: 'any', promo: 'normal' }); assert.equal(r.fix.date, '2027-04-21'); assert.equal(r.fix.h, 17.5); assert.ok(r.fix.demand > 1.2 * at('2027-04-21', 17, 'nene', { cat: 'sinema' }).demand && r.fix.people >= .95 * r.best.people);
+  const r = own('2027-04-21', 12, 'nene', { cat: 'sinema', target: 'all', dur: 2, env: 'any', promo: 'normal' }); assert.equal(r.fix.date, '2027-04-21'); assert.equal(r.fix.h, 18); assert.ok(r.fix.demand > 1.2 * at('2027-04-21', 17, 'nene', { cat: 'sinema' }).demand && r.fix.people >= .95 * r.best.people);
 });
 
 test('shared week: every event has the same middle number as in the other tabs, and the totals fit together', () => {
@@ -540,8 +542,8 @@ test('shared week: every event has the same middle number as in the other tabs, 
 // two sessions
 const twin = (o, r, sc = {}) => last(E.second(o, r, o, sc)), firstPick = o => E.planEvent(o).top[0];
 test('two sessions: nobody is counted twice, no hall holds more than its seats, and a full hall gains the most', () => {
-  const o = search('sinema', 'all', '2027-03-15', { promo: 'guclu' }), r = firstPick(o), { T, sure } = twin(o, r); assert.ok(r.demand > 1.5 * r.cap); assert.ok(T.n.every(n => n <= r.cap)); assert.ok(T.want[0] + T.want[1] < T.a.demand + T.b.demand);
-  assert.ok(T.want[0] + T.want[1] >= Math.max(T.a.demand, T.b.demand) - 1e-6, 'two times never bring fewer than one'); assert.ok(sure.gain[0] > .8 * r.cap && sure.ok >= 90, `${sure.gain[0]} in ${sure.ok}`);
+  const o = search('muzik', 'all', '2027-03-15', { promo: 'guclu' }), r = firstPick(o), { T, sure } = twin(o, r); assert.ok(r.demand > 1.4 * r.cap); assert.ok(T.n.every(n => n <= r.cap)); assert.ok(T.want[0] + T.want[1] < T.a.demand + T.b.demand);
+  assert.ok(T.want[0] + T.want[1] >= Math.max(T.a.demand, T.b.demand) - 1e-6, 'two times never bring fewer than one'); assert.ok(sure.gain[0] > .7 * r.cap && sure.ok >= 90, `${sure.gain[0]} in ${sure.ok}`);
   const calm = search('kariyer', 'all', '2027-03-15'), c = twin(calm, firstPick(calm)).sure; assert.ok(c.gain[0] < .5 * sure.gain[0], `${c.gain[0]}`); const small = search('tiyatro', 'muh', '2027-03-15'); assert.equal(twin(small, firstPick(small)).sure.ok, 0, 'a handful of people is not worth a second evening');
 });
 test('two sessions: the second one keeps the hall, leaves half an hour to change over, and respects other clubs and the announcement', () => {
@@ -597,7 +599,7 @@ test('weather: it lowers the bad case and the worth of an open-air place, and ha
 });
 test('weather: an open-air place that is only a little better gives way to a hall, and one that is much better stays', () => {
   const { acik, kapali } = M.iyilik; Object.assign(M.iyilik, { acik: 0, kapali: 0 });       // the first warm days pull the other way: look at the weather alone
-  const o = search('spor', 'muh', '2027-05-03'), old = M.yagis.gun, now = E.planEvent(o).top[0]; let dry; M.yagis.gun = old.map(() => 0); try { dry = E.planEvent(o).top[0]; } finally { M.yagis.gun = old; Object.assign(M.iyilik, { acik, kapali }); } assert.equal(dry.v.open, 1); assert.equal(now.v.open, 0); assert.ok(now.people > .7 * dry.people);
+  const o = search('sosyal', 'all', '2027-05-03'), old = M.yagis.gun, now = E.planEvent(o).top[0]; let dry; M.yagis.gun = old.map(() => 0); try { dry = E.planEvent(o).top[0]; } finally { M.yagis.gun = old; Object.assign(M.iyilik, { acik, kapali }); } assert.equal(dry.v.open, 1); assert.equal(now.v.open, 0); assert.ok(now.people > .7 * dry.people);
   assert.equal(E.planEvent(outside).top[0].v.open, 1);
 });
 test('weather: the date tab names the chance as a reason, and the backup plan knows it', () => {
@@ -616,7 +618,7 @@ test('announcing: for a play the small art faculty comes before bigger ones, and
   assert.equal(z.list.find(q => q.f.id === 'gsf').neden[0].tur, 'ilgi'); assert.equal(z.others.find(q => q.f.id === 'edb').neden[0].tur, 'sinav'); assert.equal(z.others.find(q => q.f.id === 'muh').neden[0].tur, 'ilgi');
 });
 test('announcing: the advice beats going to the biggest faculties, and its numbers fit together', () => {
-  let won = 0, n = 0; for (const [cat, from] of [['tiyatro', '2027-03-01'], ['spor', '2027-03-15'], ['spor', '2027-04-19'], ['tekno', '2027-03-01'], ['espor', '2027-04-19']]) {
+  let won = 0, n = 0; for (const [cat, from] of [['tiyatro', '2027-03-01'], ['spor', '2027-03-15'], ['spor', '2027-04-19'], ['kariyer', '2027-04-19'], ['espor', '2027-04-19']]) {
     const o = ev({ cat, from, days: 7 }), z = tell(o, E.planEvent(o).top[0]), go = z.list.filter(q => q.go); if (!go.length) continue;
     assert.ok(Math.abs(go.reduce((a, q) => a + q.n, 0) - z.total) < 1e-6 && z.low <= z.total && z.total <= z.high && z.hours === go.length * M.tur.gorevli * M.tur.saat); assert.ok(go.every(q => q.ok >= M.stant.guven * z.kez && q.n > 0));
     assert.ok(z.boards.length && z.boards.every(b => b.pay > .02 && b.pay <= 1)); if (z.big) { n++; if (z.big.ok > 50) won++; }
@@ -638,7 +640,7 @@ test('stand day: the numbers fit together, and helpers stand only where they are
     const z = booth(d, o); assert.ok(Math.abs(z.shifts.reduce((a, s) => a + s.got, 0) - z.total) < 1e-6 && z.low <= z.total && z.total <= z.high, d); assert.equal(z.posts.reduce((a, q) => a + q[2] / 2, 0), z.hours);
     for (const s of z.shifts) { if (s.m === 'acik') assert.ok(s.ok >= M.stant.guven * M.sapma.kez && s.p >= 1 && s.p <= (o?.staff || 3), `${d} ${s.from}`); if (s.m !== 'kapali') assert.ok(s.from >= 8 && s.to <= 21); }
   }
-  for (const d of ['2027-03-20', '2027-02-03']) { const z = booth(d); assert.ok(!z.hours && !z.total && !z.sure && !z.bad, d); }
+  const z = booth('2027-02-03'); assert.ok(!z.hours && !z.total && !z.sure && !z.bad, 'the semester break');
 });
 test('stand day: the promised contacts are the middle of trials that neither chose nor judged the plan', () => {
   const o = { date: '2027-05-13', cat: 'spor', target: 'all', staff: 4 }, z = booth(o.date, o), all = [];

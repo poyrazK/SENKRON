@@ -18,7 +18,7 @@ import type { View } from '../ui/view';
 const FLAT = 'kampus-nabzi-harita', prefersFlat = (): boolean => { try { return localStorage.getItem(FLAT) === '1'; } catch { return false; } };
 const has3d = (): boolean => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } };
 const BIG = ['muh', 'edb', 'tip', 'huk', 'spr', 'yemek', 'kutup', 'kiz', 'bati'], VAR: Record<Goal, string> = { ders: 'gain', ara: 'food', ev: 'home', etkinlik: 'event' };
-const PLACES: [id: string, name: string][] = [...M.homes.filter((o: Any) => o.lat).map((o: Any) => [o.id, o.ad.replace(/ \(.*/, '')]), ...M.faculties.map((f: Any) => [f.id, f.ad]), ['yemek', 'Yemekhane'], ['kutup', 'Kütüphane']];
+const PLACES: [id: string, name: string][] = [...M.homes.filter((o: Any) => o.lat).map((o: Any) => [o.id, o.ad.replace(/ \(.*/, '')]), ...M.faculties.map((f: Any) => [f.id, f.ad]), ...E.HALLS.map((k: string): [string, string] => [k, M.hubs[k].ad]), ['kutup', 'Kütüphane']];
 const STOPS: [id: string, name: string][] = M.stops.map((s: Any) => [s.id, s.ad]);
 
 let root: HTMLElement, box: HTMLElement, stage: Stage | null = null, day: Day | null = null, intro = false, open = 0;

@@ -1,7 +1,7 @@
 // What helps and what hurts an event, in words. Shared by the date check, the planner and the printed plan.
 import { E, M } from './engine';
-import { clock, dayName, esc, facNames } from './format';
-import type { Any, EventWish } from './types';
+import { clock, dayName, esc, facName, facNames, num, round } from './format';
+import type { Any, EventWish, Scene, Slot } from './types';
 
 export const badSky = (c: Any): string => c.cold ? 'Kar fırtınası' : 'Yağmur';
 const apart = (gap: number): string => gap ? `, ${gap} gün arayla` : '';
@@ -41,6 +41,13 @@ export const WHY: Record<string, (w: Any, c: Any) => string> = {
   sabah: () => '<b>Ertesi sabah erken ders var</b>: geç dönmek istemezler',
   salon: w => w.dolu ? '<b>Salon küçük</b>: ilgilenenlerin hepsi sığmaz' : w.fit < .8 ? '<b>Salon</b> bu tür etkinliğe pek uygun değil' : '<b>Salon</b>: daha yakın ya da daha büyük bir yer var',
 };
+
+/** Too few people, or far too many seats, and what to do about it. at = the place and hour that is advised, n = the number shown for it. null = the size is fine. */
+export const sizeHint = (o: EventWish, at: Slot, n: number, sc: Scene): { few: boolean; text: string; target?: string; use?: Slot } | null => {
+  const wide = E.widen(o, at, sc, n); if (wide) return { few: true, target: wide.target, text: wide.target ? `<b>Daha çok kişiye duyurun.</b> Aynı gün ve saatte ${wide.target === 'all' ? 'bütün kampüs' : `bütün ${esc(facName(wide.target))} Fakültesi`} için yapılırsa yaklaşık ${num(round(wide.n))} kişi gelir.` : 'Başka bir konu ya da başka bir hafta deneyin.' };
+  const r: Slot | null = E.snug(o, at, sc); return r && { few: false, use: r, text: `<b>${esc(at.v.ad)} bu etkinlik için çok büyük.</b> ${num(at.v.cap)} yerin yaklaşık ${num(n)} tanesi dolar. ${esc(r.v.ad)} yeter, ${num(r.v.cap)} kişilik.` };
+};
+export const FEW = 'Bu etkinliğe çok az kişi gelir';
 
 /** Is there enough time to announce? */
 export const noticeText = (o: EventWish, date: string): [ok: 0 | 1, text: string] => {

@@ -11,7 +11,7 @@ import { E, M, Pool, checks, currentJob, isCurrent, newJob, type Check } from '.
 import { audiences, catOptions, clock, dayName, esc, num, options, round, same, today, upperFirst } from '../core/format';
 import { S, save, told } from '../core/state';
 import type { Any, EventWish, Part, Scene, Slot, Venue } from '../core/types';
-import { HELP, WHY, noticeText } from '../core/words';
+import { FEW, HELP, WHY, noticeText, sizeHint } from '../core/words';
 import { goLive, goPlan } from '../handoff';
 import { Hall, calm, figureSize } from '../ui/hall';
 import { Ink } from '../ui/ink';
@@ -108,7 +108,8 @@ const show = async (o: EventWish, sc: Scene, z: Any): Promise<void> => {
 
   const swap = moveIn && look === 'a' && !!halls && !taken; moveIn = false; if (swap) { halls!.reverse(); underHall.reverse(); }
   const from = swap ? halls![0].box.getBoundingClientRect() : null, before = look === 'a' ? [...$('qOut').querySelectorAll<HTMLElement>('.cols')].sort((a, b) => +!!a.closest('[data-hours]') - +!!b.closest('[data-hours]')).map(barsOf) : [];
-  $('qTitle').textContent = taken ? 'Bu salon o saatte dolu' : good ? 'Seçiminiz iyi, değiştirmeyin' : `Bu seçim yaklaşık ${num(cost)} kişiye mal oluyor`;
+  const advised: Slot = good ? x : fix, hint = taken ? null : sizeHint(o, advised, val(advised), sc);
+  $('qTitle').textContent = taken ? 'Bu salon o saatte dolu' : hint?.few ? FEW : good ? hint ? 'Gün ve saat iyi, salon çok büyük' : 'Seçiminiz iyi, değiştirmeyin' : `Bu seçim yaklaşık ${num(cost)} kişiye mal oluyor`;
 
   /* your choice and the smallest change, each in its hall */
   const hallAt = (i: number) => look === 'a' ? `<div data-hall="${i}"></div>` : '', mineHtml = `<div class="choice">${taken
@@ -142,7 +143,7 @@ const show = async (o: EventWish, sc: Scene, z: Any): Promise<void> => {
   // in the first look the days come right under the halls, because they fill and empty them
   const pair = `<div class="folds">${whyHtml}${elseHtml}</div>`, both = look === 'a', off = (which: 'gun' | 'saat') => both && which !== axis ? ' off' : '', pickSpan = both ? `<div class="tray span" role="radiogroup" aria-label="Neyi karşılaştıralım?" data-extra>${([['gun', 'Günler'], ['saat', 'Saatler']] as const).map(([k, t]) => `<button type="button" role="radio" data-span="${k}" aria-checked="${k === axis}" tabindex="${k === axis ? 0 : -1}">${t}</button>`).join('')}</div>` : '';
   const days = `<section class="days${off('gun')}" data-span-of="gun"><h3>Aynı salon ve saat, öteki günler</h3><div class="scroll"><div class="cols">${daysHtml}</div></div></section>`;
-  $('qOut').innerHTML = `${look === 'c' ? '<div class="hall place" data-place><div class="stage"></div></div>' : ''}<div class="choices${good ? ' one' : ''}">${mineHtml}${otherHtml}</div>${key}
+  $('qOut').innerHTML = `${look === 'c' ? '<div class="hall place" data-place><div class="stage"></div></div>' : ''}<div class="choices${good ? ' one' : ''}">${mineHtml}${otherHtml}</div>${hint ? `<div class="advise"><p>${hint.text}</p>${hint.target ? `<button class="btn quiet" data-wide="${hint.target}">Bunu dene</button>` : hint.use ? act('use', hint.use, 'Bunu dene') : ''}</div>` : ''}${key}
   ${both ? pickSpan + days : pair + days}
   <section class="days${off('saat')}" data-span-of="saat" data-hours><h3>Aynı salon ve gün, öteki saatler</h3>${busy.some(Boolean) ? '<p class="soft">Yüzde, o saatte derste olan hedef öğrencileri gösterir.</p>' : ''}<div class="scroll"><div class="cols" style="--n:${w.times.length}">${hoursHtml}</div></div></section>
   ${both ? pair : ''}<div class="advice folds"><section id="qAsk"></section><section id="qLen"></section><section id="qTwice" hidden></section><section id="qSpare" hidden></section>${taken ? '' : noticeHtml(o, x, me)}<section id="qTell" hidden></section></div>${campNote(o, sc)}`;
@@ -212,7 +213,8 @@ const turnSpan = (to: 'gun' | 'saat'): void => { axis = to; for (const b of $('q
 /* ---------- what a press does ---------- */
 const press = (e: Event): void => {
   const other = (e.target as HTMLElement).closest<HTMLElement>('[data-span]')?.dataset.span; if (other) return turnSpan(other as 'gun' | 'saat');
-  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-len],[data-answer],[data-two],[data-use],[data-plan],[data-live]'); if (!b) return; const d = b.dataset;
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-wide],[data-len],[data-answer],[data-two],[data-use],[data-plan],[data-live]'); if (!b) return; const d = b.dataset;
+  if (d.wide) { S.qtarget = d.wide; focusNext = 'title'; void run(); $('qForm').scrollIntoView({ block: 'start' }); return; }
   if (d.answer) { if (!asked) return; const to = answer(asked.o, asked.at, asked.z, d.answer); if (to) choose(to.date, to.h, to.v.id); shownKey = ''; focusNext = 'title'; void run(); return; }
   if (d.two) { const [date, h] = d.two.split('|'); return goPlan(wish(), S.qdate, +S.qh, S.qv, { date, h: +h }); }
   if (d.plan) { const [date, h, v] = d.plan.split('|'); return goPlan(wish(), date, +h, v); }

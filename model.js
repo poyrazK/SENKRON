@@ -86,25 +86,36 @@ globalThis.MODEL = {
   },
   spring: '2027-02-08',   // from this day the spring timetables apply
 
-  // Venues. fit = how well each category works there (missing = not possible)
+  // Venues. fit = how well each category works there (missing = not possible), sinav = national exams are held there, meydan = a square without seats.
+  // The last ones are small rooms: every faculty has some, but nobody publishes a list, so they stand for the usual sizes in every part of the campus
   venues: [
     { id: 'nene', ad: 'Nenehatun Kültür Merkezi', lat: 39.89813, lon: 41.25042, src: 'resmi', cap: 510, open: 0, fit: { tiyatro: 1, muzik: .95, sinema: .85, seminer: .8, kariyer: .85, tekno: .7, sosyal: .8, espor: .7, spor: .45 } },
-    { id: 'muhk', ad: 'Mühendislik konferans salonu', lat: 39.90114, lon: 41.24371, src: 'resmi', cap: 350, open: 0, fit: { tekno: 1, kariyer: 1, seminer: 1, espor: .8, sinema: .6, sosyal: .65, tiyatro: .45 } },
-    { id: 'iibk', ad: 'İİBF konferans salonu', lat: 39.89928, lon: 41.24548, src: 'tahmin', cap: 250, open: 0, fit: { kariyer: 1, seminer: 1, tekno: .85, sinema: .6, sosyal: .7, tiyatro: .5 } },
-    { id: 'edbk', ad: 'Edebiyat konferans salonu', lat: 39.89454, lon: 41.2263, src: 'tahmin', cap: 250, open: 0, fit: { tiyatro: .7, seminer: 1, sinema: .7, sosyal: .7, muzik: .5, kariyer: .85, tekno: .7 } },
-    { id: 'tipa', ad: 'Tıp Fakültesi amfileri', lat: 39.90271, lon: 41.24105, src: 'osm', cap: 300, open: 0, fit: { seminer: 1, kariyer: .85, tekno: .8, sinema: .6, sosyal: .6 } },
+    { id: 'muhk', ad: 'Mühendislik konferans salonu', lat: 39.90114, lon: 41.24371, src: 'resmi', cap: 350, open: 0, sinav: 1, fit: { tekno: 1, kariyer: 1, seminer: 1, espor: .8, sinema: .6, sosyal: .65, tiyatro: .45 } },
+    { id: 'iibk', ad: 'İİBF konferans salonu', lat: 39.89928, lon: 41.24548, src: 'tahmin', cap: 250, open: 0, sinav: 1, fit: { kariyer: 1, seminer: 1, tekno: .85, sinema: .6, sosyal: .7, tiyatro: .5 } },
+    { id: 'edbk', ad: 'Edebiyat konferans salonu', lat: 39.89454, lon: 41.2263, src: 'tahmin', cap: 250, open: 0, sinav: 1, fit: { tiyatro: .7, seminer: 1, sinema: .7, sosyal: .7, muzik: .5, kariyer: .85, tekno: .7 } },
+    { id: 'tipa', ad: 'Tıp Fakültesi amfileri', lat: 39.90271, lon: 41.24105, src: 'osm', cap: 300, open: 0, sinav: 1, fit: { seminer: 1, kariyer: .85, tekno: .8, sinema: .6, sosyal: .6 } },
     { id: 'bess', ad: 'BESYO spor salonu', lat: 39.89827, lon: 41.25425, src: 'osm', cap: 800, open: 0, fit: { spor: 1, espor: .8, muzik: .6, yemek: .45, kariyer: .5 } },
     { id: 'stad', ad: 'Kampüs stadı (merkez)', lat: 39.89946, lon: 41.25111, src: 'resmi', cap: 3000, open: 1, fit: { spor: 1, muzik: .95, yemek: .9, sinema: .7, sosyal: .7 } },
     { id: 'bstd', ad: 'BESYO stadı', lat: 39.89687, lon: 41.25428, src: 'osm', cap: 1500, open: 1, fit: { spor: 1, muzik: .8, yemek: .8, sosyal: .6 } },
     { id: 'kkar', ad: 'Kâzım Karabekir Stadyumu', lat: 39.91116, lon: 41.23811, src: 'osm', cap: 20000, open: 1, fit: { spor: 1, muzik: .9 } },
     { id: 'buz',  ad: 'Buz Hokeyi Arena', lat: 39.9135, lon: 41.23054, src: 'osm', cap: 2500, open: 0, fit: { spor: 1, muzik: .7, espor: .6 } },
     { id: 'fuar', ad: 'Recep Tayyip Erdoğan Fuar Merkezi', lat: 39.9140, lon: 41.23863, src: 'osm', cap: 4000, open: 0, fit: { kariyer: 1, tekno: 1, yemek: .85, espor: .95, muzik: .75, sosyal: .7, tiyatro: .4 } },
-    { id: 'kutm', ad: 'Kütüphane önü', lat: 39.90085, lon: 41.2459, src: 'osm', cap: 700, open: 1, fit: { sosyal: 1, yemek: 1, muzik: .85, tekno: .6, tiyatro: .5, sinema: .5 } },
-    { id: 'medi', ad: 'Merkezi yemekhane önü', lat: 39.89835, lon: 41.2471, src: 'osm', cap: 500, open: 1, fit: { sosyal: 1, yemek: 1, muzik: .75, kariyer: .5 } },
-    { id: 'pikn', ad: 'Üniversite piknik alanı', lat: 39.90533, lon: 41.24151, src: 'osm', cap: 1500, open: 1, fit: { yemek: 1, muzik: .85, sosyal: .9, spor: .6, sinema: .6 } },
+    { id: 'kutm', ad: 'Kütüphane önü', lat: 39.90085, lon: 41.2459, src: 'osm', cap: 700, open: 1, meydan: 1, fit: { sosyal: 1, yemek: 1, muzik: .85, tekno: .6, tiyatro: .5, sinema: .5 } },
+    { id: 'medi', ad: 'Merkezi yemekhane önü', lat: 39.89835, lon: 41.2471, src: 'osm', cap: 500, open: 1, meydan: 1, fit: { sosyal: 1, yemek: 1, muzik: .75, kariyer: .5 } },
+    { id: 'pikn', ad: 'Üniversite piknik alanı', lat: 39.90533, lon: 41.24151, src: 'osm', cap: 1500, open: 1, meydan: 1, fit: { yemek: 1, muzik: .85, sosyal: .9, spor: .6, sinema: .6 } },
     { id: 'bowl', ad: 'Bowling salonu', lat: 39.89842, lon: 41.24921, src: 'osm', cap: 120, open: 0, fit: { espor: 1, sosyal: .85, yemek: .6 } },
     { id: 'cine', ad: 'Cinetekno (Teknokent)', lat: 39.89311, lon: 41.23932, src: 'osm', cap: 180, open: 0, fit: { sinema: 1, tekno: .8, espor: .7, seminer: .7, tiyatro: .4 } },
     { id: 'muze', ad: 'Biyoçeşitlilik Bilim Müzesi', lat: 39.89384, lon: 41.2306, src: 'osm', cap: 120, open: 0, fit: { seminer: .9, sosyal: .7, tiyatro: .45 } },
+    { id: 'muhs', ad: 'Mühendislik seminer salonu', lat: 39.9008, lon: 41.2431, src: 'tahmin', cap: 90, open: 0, sinav: 1, fit: { kariyer: 1, seminer: 1, tekno: .95, espor: .75, sosyal: .7, sinema: .55 } },
+    { id: 'iibs', ad: 'İİBF seminer salonu', lat: 39.8989, lon: 41.2451, src: 'tahmin', cap: 80, open: 0, sinav: 1, fit: { kariyer: 1, seminer: 1, tekno: .8, sosyal: .7, sinema: .55 } },
+    { id: 'egts', ad: 'Eğitim Fakültesi salonu', lat: 39.8996, lon: 41.2434, src: 'tahmin', cap: 150, open: 0, sinav: 1, fit: { seminer: 1, kariyer: .9, tiyatro: .75, sosyal: .8, muzik: .65, tekno: .75, sinema: .65 } },
+    { id: 'edbs', ad: 'Edebiyat seminer salonu', lat: 39.8949, lon: 41.2269, src: 'tahmin', cap: 90, open: 0, sinav: 1, fit: { seminer: 1, kariyer: .9, tiyatro: .65, sosyal: .75, muzik: .5, tekno: .7, sinema: .65 } },
+    { id: 'huks', ad: 'Hukuk seminer salonu', lat: 39.8956, lon: 41.2344, src: 'tahmin', cap: 100, open: 0, sinav: 1, fit: { seminer: 1, kariyer: 1, tekno: .75, sosyal: .7, tiyatro: .5, sinema: .55 } },
+    { id: 'tips', ad: 'Tıp seminer salonu', lat: 39.9015, lon: 41.2405, src: 'tahmin', cap: 80, open: 0, sinav: 1, fit: { seminer: 1, kariyer: .95, tekno: .8, sosyal: .65, sinema: .5 } },
+    { id: 'gsfs', ad: 'Güzel Sanatlar küçük sahne', lat: 39.8978, lon: 41.2491, src: 'tahmin', cap: 130, open: 0, fit: { tiyatro: .95, muzik: .95, sinema: .75, sosyal: .8, seminer: .75, kariyer: .6 } },
+    { id: 'myos', ad: 'Meslek yüksekokulları salonu', lat: 39.8979, lon: 41.2557, src: 'tahmin', cap: 100, open: 0, sinav: 1, fit: { seminer: 1, kariyer: 1, tekno: .85, sosyal: .75, tiyatro: .55, espor: .65, sinema: .6 } },
+    { id: 'besk', ad: 'BESYO küçük salon', lat: 39.8985, lon: 41.2537, src: 'tahmin', cap: 150, open: 0, fit: { spor: .95, espor: .75, sosyal: .6, muzik: .5 } },
+    { id: 'kulp', ad: 'Öğrenci kulüpleri odası', lat: 39.8986, lon: 41.2478, src: 'tahmin', cap: 45, open: 0, fit: { sosyal: .95, espor: .85, seminer: .75, kariyer: .7, tekno: .75, sinema: .7, tiyatro: .5, muzik: .6, yemek: .6 } },
   ],
 
   // Where students sleep and arrive. share = share of all students.
@@ -122,8 +133,12 @@ globalThis.MODEL = {
     { id: 'd5', ad: 'Hastane kavşağı durağı', lat: 39.8945, lon: 41.2404, src: 'tahmin', pull: .7 },
     { id: 'd6', ad: 'Batı kampüs durağı', lat: 39.8950, lon: 41.2288, src: 'tahmin', pull: .9 },
   ],
+  // pay = dining hall: how many eat there before distance counts. The university has eight; nobody publishes where all of them are, so three estimated ones stand for the others
   hubs: {
-    yemek: { ad: 'Merkezi yemekhane', lat: 39.89835, lon: 41.2471 },
+    yemek: { ad: 'Merkezi yemekhane', lat: 39.89835, lon: 41.2471, pay: 1 },
+    yemt:  { ad: 'Tıp yemekhanesi', lat: 39.9021, lon: 41.2391, src: 'tahmin', pay: .6 },
+    yemb:  { ad: 'Batı kampüs yemekhanesi', lat: 39.8944, lon: 41.2291, src: 'tahmin', pay: .6 },
+    yemm:  { ad: 'Meslek yüksekokulları yemekhanesi', lat: 39.8972, lon: 41.2557, src: 'tahmin', pay: .5 },
     kutup: { ad: 'Kütüphane', lat: 39.90085, lon: 41.2459 },
     kafe:  { ad: 'Kampüs kafeler', lat: 39.8983, lon: 41.2473 },
     cami:  { ad: 'Üniversite Camii', lat: 39.89764, lon: 41.25214 },
@@ -144,7 +159,12 @@ globalThis.MODEL = {
 
   local: .28,          // students whose family lives in Erzurum: they stay in holidays
   attendClass: .78,    // share of enrolled students who really go to class
-  conv: .15,           // share of interested, free, nearby students who show up at normal promotion
+  conv: .15,           // share of interested, free, nearby students who show up at normal promotion, in an audience of kitle.kisi students
+  // An event made for a small group draws a bigger share of it ('tahmin'): friends tell each other and a teacher asks them to come. kisi = size of the audience for which conv holds as it is,
+  // us = how fast the share falls as the audience grows (0 = not at all), en = how many times conv it can be at most, az = an event for fewer people than this is not worth the work
+  kitle: { kisi: 12000, us: .4, en: 4, az: 15 },
+  // An empty hall spoils an event ('tahmin'). yari = share of the seats from which a hall feels full, bos = what every person counts in a nearly empty one (a hall that is a third full loses little), meydan = the same on a square without seats, which never looks as empty, az = below this share we look for a smaller hall
+  dolu: { yari: .5, bos: .35, meydan: .8, az: .25 },
   promo: { az: .6, normal: 1, guclu: 1.6 },
   // Announcing takes time ('tahmin'): after `gun` class days 63% of those who will ever hear about it have heard, stronger promotion is faster. evde = what a day without class counts (phones only),
   // bugun = what the day of the event itself counts, tam = class days after which conv holds in full
@@ -158,9 +178,17 @@ globalThis.MODEL = {
   // yorgun = share lost per class hour behind them after the fourth, ogle = share lost if the event takes the only lunch break,
   // sabah = share of those with a class at 9 or earlier the next morning lost per hour home after 22:00, eve = hours to get home,
   // keyif = hours between which the evening mood grows, once the classes are over, mesai = hours between which working hours fade, ogun = share a food event loses away from meal times
-  saat: { kalk: [10.5, 11.5], erken: .25, yorgun: .03, ogle: .25, sabah: .15, eve: .75, keyif: [11, 18], mesai: [16, 20], ogun: .35 },
-  // Where students go after a class ('tahmin'): [normally, at noon] for the dining hall, [normally, in exam weeks] for the library
-  ugrak: { yemek: [.03, .33], kutup: [.1, .28], kafe: .09 },
+  // olagan = hours at which events of a kind usually start; tatil = on a day off they may start from this hour on. Another hour must be better by disi for every hour it is away, by enCok at most
+  saat: { kalk: [10.5, 11.5], erken: .25, yorgun: .03, ogle: .25, sabah: .15, eve: .75, keyif: [11, 18], mesai: [16, 20], ogun: .35, disi: .1, enCok: .25, tatil: 13,
+    olagan: { spor: [14, 19], tiyatro: [18.5, 20.5], muzik: [18.5, 20.5], tekno: [10, 17], kariyer: [11, 17], espor: [13, 19], sosyal: [12, 19], seminer: [11, 17], yemek: [11.5, 19], sinema: [18, 20.5] } },
+  // Where students go after a class ('tahmin'): [normally, at noon] for a dining hall, [normally, in exam weeks] for the library. kal = hours they stay there
+  ugrak: { yemek: [.05, .42], kutup: [.1, .24], kafe: .09, kal: { yemek: .7, kutup: 2.5, kafe: 1.5 } },
+  // Where they go on their own ('tahmin'): on a day without a class of their own (bos: weekends, free days, exam weeks without an exam that day) and in the evening after their classes (aksam).
+  // pay = share of the students who live in a dorm, [normally, in exam weeks], saat = hours between which they leave, kal = hours they stay. sehir = how many times that share for those who live in town, yurt = nobody from town,
+  // tatil = what is left in weeks without any classes or exams, kar = in a snow storm, erken = hours after the last class from which they go out again
+  gezi: { sehir: .3, tatil: .4, kar: .5,
+    bos: [{ yer: 'kutup', pay: [.06, .12], saat: [8.3, 14], kal: 3.5 }, { yer: 'yemek', pay: [.08, .12], saat: [11.7, 13], kal: .7, yurt: 1 }, { yer: 'kafe', pay: [.07, .05], saat: [11, 19], kal: 1.5 }, { yer: 'sehir', pay: [.18, .06], saat: [11, 16.5], kal: 4, yurt: 1 }, { yer: 'yemek', pay: [.08, .1], saat: [17.2, 18.6], kal: .7, yurt: 1 }, { yer: 'kutup', pay: [.05, .1], saat: [15, 20], kal: 2.5 }],
+    aksam: [{ yer: 'yemek', pay: [.15, .15], saat: [17.2, 18.6], kal: .7, yurt: 1 }, { yer: 'sehir', pay: [.1, .03], saat: [17.5, 19.5], kal: 3, yurt: 1 }, { yer: 'kutup', pay: [.04, .12], saat: [18.3, 20.3], kal: 2.5 }, { yer: 'kafe', pay: [.05, .02], saat: [18.5, 20.5], kal: 1.5 }] },
 
   // presence of students from other cities, study load (share of free time left), classes on/off
   // 'resmi' = Senate calendar 2026-2027 (17.04.2026). Midterm weeks are not in it, see `vize`
@@ -206,14 +234,14 @@ globalThis.MODEL = {
   haftaici: .1,
   yerinde: .01,        // an existing week plan stays unless a new one is better by more than this share
   fair: .05,           // in a shared week no club may lose more than this share compared with planning alone
-  // A stand that promotes an event ('tahmin'). davet = share of interested, free, nearby students who come after a talk at the stand (compare conv),
+  // A stand that promotes an event ('tahmin'). davet = share of the interested, free and nearby students who would have stayed away, but come after a talk at the stand (compare conv),
   // unutma = what is left of the effect after each day, gun = class days before the event worth using, saat = people one helper hour must bring at least, enAz = people one stand must bring at least, guven = share of the trials in which it must be worth its helper hours
   // alisk = share of the passers-by who come the same way at the same hour every day, yine = what is left of the effect on someone who has already walked past a stand of this event
   // dur = share of passers-by who stop, konus = people one helper can talk to in 30 minutes, brosur = share of the others who take a flyer by themselves
-  stant: { davet: .5, unutma: .92, gun: 3, saat: 1.5, enAz: 5, guven: .7, dur: .11, konus: 16, brosur: .25, alisk: .5, yine: .35 },
+  stant: { davet: .41, unutma: .92, gun: 3, saat: 1.5, enAz: 5, guven: .7, dur: .11, konus: 16, brosur: .25, alisk: .5, yine: .35 },
   // A round of announcing in one faculty ('tahmin'): gorevli helpers for saat hours put up posters at its doors and speak in a few classes. kisi = students a round reaches in a very big faculty (a small one is reached almost whole),
-  // kazanc = what those students gain compared with strong promotion (1 = the same), gun = how many days before the event at most, en = rounds at most
-  tur: { gorevli: 2, saat: 2, kisi: 2000, kazanc: 1, gun: 7, en: 3 },
+  // kazanc = what those students gain compared with strong promotion (1 = the same; being asked in person does more than a poster), gun = how many days before the event at most, en = rounds at most
+  tur: { gorevli: 2, saat: 2, kisi: 2000, kazanc: 1.3, gun: 7, en: 3 },
   // What to confirm first ('tahmin'). pay = share of the audience a faculty must have before we ask about its weeks, az = share of the score an answer must be worth at a first look, en = questions tried in full,
   // enAz, fark = people and share another plan must bring to be worth the change, deger = share of the audience an answer must bring on average, saat = hours to ask a faculty about, yakin = how good they must be compared with the plan
   sor: { pay: .1, az: .003, en: 4, enAz: 5, fark: .05, deger: .01, saat: 3, yakin: .7 },
@@ -240,8 +268,10 @@ globalThis.MODEL = {
   // vize = share of the trials in which a midterm week that nobody has confirmed is one week earlier or later
   // odev = the same for the deadline weeks, which are known even less; yuk = how much time they take
   // tarih = share of the trials in which a calendar entry whose date nobody has announced (src 'tahmin' or 'örnek') is on another day: a match a day, a concert or a big campus day a week earlier or later
+  // gezi = where students go on their own, on days off and in the evening
+  // kitle = how fast the share of an audience falls with its size
   // sure = what cutting an event short costs: nobody has measured it, so it may be half or twice as much
-  sapma: { sure: 1, tarih: .3, odev: .5, yuk: .4, tur: .5, iyi: .6, vize: .3, kez: 100, sec: 40, conv: .5, haber: .4, ilgi: .3, tip: .3, saat: .4, haftasonu: .2, uyum: .15, yer: .25, yol: .3, nufus: .15, devam: .12, kayma: .75, donem: .15, cekim: .3, hava: 4, durak: .4, yurt: .2, rakip: .4, ugrak: .3, stant: .3, seans: .5, yedek: .4, yagis: .3, program: 1 },
+  sapma: { gezi: .4, kitle: .3, sure: 1, tarih: .3, odev: .5, yuk: .4, tur: .5, iyi: .6, vize: .3, kez: 100, sec: 40, conv: .5, haber: .4, ilgi: .3, tip: .3, saat: .4, haftasonu: .2, uyum: .15, yer: .25, yol: .3, nufus: .15, devam: .12, kayma: .75, donem: .15, cekim: .3, hava: 4, durak: .4, yurt: .2, rakip: .4, ugrak: .3, stant: .3, seans: .5, yedek: .4, yagis: .3, program: 1 },
   // Live map ('tahmin'). nokta = students per dot, hiz = walking speed in m/s, kar = what is left of it in snow,
   // erken = minutes people arrive before a class, kapi = before an event, gec = minutes until the last ones have left a class or an event
   canli: { nokta: 5, hiz: 1.3, kar: .8, erken: [3, 15], kapi: [5, 30], gec: 12 },

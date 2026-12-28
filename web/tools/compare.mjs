@@ -11,8 +11,9 @@ const CASES = {
   'week of the clubs': { qcat: 'muzik', qv: 'nene', qdate: '2027-05-05', qh: 19 }, 'clubs, engineering': { qcat: 'kariyer', qv: 'muhk', qtarget: 'muh', qdate: '2027-05-06', qh: 14 },
   'short notice': { qcat: 'sinema', qv: 'cine', qdate: '2027-02-23', qh: 18, duyuru: '2027-02-20' }, 'before the notice': { duyuru: '2027-04-01' }, 'exam weeks': { qcat: 'espor', qv: 'bowl', qdate: '2027-06-09', qh: 17 },
   'holiday': { qcat: 'sosyal', qv: 'bess', qdate: '2027-05-18', qh: 16, qcat2: '' }, 'weekend': { qcat: 'spor', qv: 'bess', qdate: '2027-04-10', qh: 15 }, 'Ramadan': { qdate: '2027-03-02', qh: 18, qv: 'nene' }, 'one faculty': { qcat: 'sosyal', qtarget: 'tip', qv: 'tipa', qdate: '2027-04-14', qh: 17 },
+  'too few people': { qtarget: 'muh:Makine', qv: 'gsfs', qdate: '2027-03-25' }, 'hall too big': { qcat: 'kariyer', qtarget: 'muh:Bilgisayar', qv: 'muhk', qdate: '2027-04-07', qh: 15 }, 'few in a big hall': { qtarget: 'muh:Makine', qdate: '2027-03-25' },
 };
-const PRESS = { 'example': ['[data-answer]', '[data-len]'], 'one faculty': ['[data-answer]', '[data-use]'], 'midday lecture': ['[data-use]', '[data-len]'], 'clubs, engineering': ['[data-len]'], 'week of the clubs': ['[data-use]'], 'weekend': ['[data-use]'] };
+const PRESS = { 'example': ['[data-answer]', '[data-len]'], 'one faculty': ['[data-use]'], 'too few people': ['[data-wide]'], 'hall too big': ['[data-use]'], 'few in a big hall': ['[data-wide]'], 'midday lecture': ['[data-use]', '[data-len]'], 'clubs, engineering': ['[data-len]'], 'week of the clubs': ['[data-use]'], 'weekend': ['[data-use]'] };
 
 const read = () => {
   const parts = {}, add = (k, t) => { parts[k] = (parts[k] || '') + t; }; let at = 'top';
@@ -24,7 +25,7 @@ const read = () => {
   const out = document.getElementById('qOut'); walk(out);
   for (const k in parts) parts[k] = parts[k].replace(/\s+/g, '');
   parts['the title'] = document.getElementById('qTitle').textContent;
-  parts['what the buttons do'] = [...out.querySelectorAll('[data-use],[data-plan],[data-live],[data-len],[data-answer],[data-two]')].filter(b => !b.closest('[hidden]')).map(b => JSON.stringify({ ...b.dataset, n: undefined, key: undefined }) + (b.title || '')).sort().join('\n');
+  parts['what the buttons do'] = [...out.querySelectorAll('[data-use],[data-plan],[data-live],[data-len],[data-answer],[data-two],[data-wide]')].filter(b => !b.closest('[hidden]')).map(b => JSON.stringify({ ...b.dataset, n: undefined, key: undefined }) + (b.title || '')).sort().join('\n');
   const { tab, slots, ...S } = JSON.parse(localStorage.getItem('kampus-nabzi-1')); parts['what is saved'] = JSON.stringify(Object.fromEntries(Object.entries(S).sort()));
   return parts;
 };
@@ -38,7 +39,11 @@ const one = async ([name, choice]) => {
   const state = JSON.stringify({ ...base, wver: 2, ...choice }), pages = [];
   for (const path of ['/old/index.html#tarih', `/?look=${process.env.LOOK || 'a'}#tarih`]) { const c = await browser.newContext({ viewport: { width: 1200, height: 900 } }), p = await c.newPage(); p.on('pageerror', e => { bad++; console.log(`${name}: ERROR ${e.message}`); }); await p.goto(BASE + '/kaynak-yok').catch(() => {}); await p.evaluate(s => localStorage.setItem('kampus-nabzi-1', s), state); await p.goto(BASE + path); pages.push(p); }
   for (const press of ['', ...(PRESS[name] || [])]) {
-    if (press) for (const p of pages) { const key = await p.evaluate(sel => [...document.querySelectorAll('#qOut ' + sel)].map(b => b.dataset.use || b.dataset.len || b.dataset.answer).sort()[1], press); await p.evaluate(([sel, key]) => [...document.querySelectorAll('#qOut ' + sel)].find(b => [b.dataset.use, b.dataset.len, b.dataset.answer].includes(key)).click(), [press, key]); await p.waitForTimeout(60); }
+    if (press) {
+      const keys = await Promise.all(pages.map(p => p.evaluate(sel => { const l = [...document.querySelectorAll('#qOut ' + sel)].map(b => b.dataset.use || b.dataset.len || b.dataset.answer || b.dataset.wide).sort(); return l[1] || l[0] || null; }, press)));
+      if (keys[0] !== keys[1] || !keys[0]) { bad++; console.log(`DIFFERENT ${name}: ${press} old ${keys[0]} new ${keys[1]}`); break; }
+      for (const p of pages) { await p.evaluate(([sel, key]) => [...document.querySelectorAll('#qOut ' + sel)].find(b => [b.dataset.use, b.dataset.len, b.dataset.answer, b.dataset.wide].includes(key)).click(), [press, keys[0]]); await p.waitForTimeout(60); }
+    }
     await Promise.all(pages.map(settled)); const step = name + (press ? ` then ${press}` : ''); let a, b, wrong, keys;
     for (let again = 0; again < 4; again++) {          // a late section is not a difference: read again before saying so
       [a, b] = await Promise.all(pages.map(p => p.evaluate(read))); keys = [...new Set([...Object.keys(a), ...Object.keys(b)])]; wrong = keys.filter(k => a[k] !== b[k]); if (!wrong.length) break; await pages[0].waitForTimeout(2500);

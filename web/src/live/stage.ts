@@ -29,7 +29,7 @@ let outlines: Record<string, number[]> | null = null;
 export const shapes = (): Record<string, number[]> => outlines ||= (() => {
   const B: number[][] = MAP.buildings, gap = (p: number[], x: number, y: number) => { let m = 1e9; for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) { const dx = p[a] - p[b], dy = p[a + 1] - p[b + 1], t = Math.max(0, Math.min(1, ((x - p[b]) * dx + (y - p[b + 1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(x - p[b] - t * dx, y - p[b + 1] - t * dy)); } return inside(p, x, y) ? 0 : m; };
   const big = B.map((_, i) => i).filter(i => Math.abs(areaOf(B[i])) > 900), taken = new Set<number>(), r: Record<string, number[]> = {};
-  const at = [...M.faculties.map((f: Any) => [f.id, f]), ['yemek', M.hubs.yemek], ['kutup', M.hubs.kutup], ['cami', M.hubs.cami]].map(([id, o]: Any) => { const [x, y] = E.xy(o); return { id, l: big.map((i): [number, number] => [gap(B[i], x, y), i]).sort((a, b) => a[0] - b[0]).slice(0, 6) }; }).sort((a, b) => a.l[0][0] - b.l[0][0]);
+  const at = [...M.faculties.map((f: Any) => [f.id, f]), ...E.HALLS.map((k: string) => [k, M.hubs[k]]), ['kutup', M.hubs.kutup], ['cami', M.hubs.cami]].map(([id, o]: Any) => { const [x, y] = E.xy(o); return { id, l: big.map((i): [number, number] => [gap(B[i], x, y), i]).sort((a, b) => a[0] - b[0]).slice(0, 6) }; }).sort((a, b) => a.l[0][0] - b.l[0][0]);
   for (const { id, l } of at) { const q = l.find(([d, i]) => d < 130 && !taken.has(i)); if (q) { taken.add(q[1]); r[id] = [q[1]]; } }
   for (const h of M.homes) if (h.lat) { const [x, y] = E.xy(h); r[h.id] = big.filter(i => !taken.has(i) && gap(B[i], x, y) < 110); }
   return r;

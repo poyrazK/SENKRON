@@ -43,3 +43,6 @@ input:not([type]), input[type=text], input[type=number], input[type=time] { disp
   .planmap { height: max(300px, 84vw); min-height: 0; }
 }
 @media (max-width: 640px) { .block { margin-top: var(--gap-6); } .tool .title { margin-top: var(--gap-5); } }
+/* too few people, or a hall that is far too big: what to do about it */
+.advise { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-3) var(--gap-5); max-width: 46rem; margin-top: var(--gap-5); padding-top: var(--gap-4); border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.advise p { flex: 1 1 22rem; margin: 0; }

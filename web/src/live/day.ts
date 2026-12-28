@@ -13,9 +13,9 @@ export const SCENES: [name: string, date: string, storm: boolean][] = [['Normal 
 /** The day of the shared week with the most events. null = the week is not worked out yet. */
 export const busyDay = (): string | null => { const w = knownWeek(); if (!w) return null; const n: Record<string, number> = {}; for (const r of w.rows) if (r.joint) n[r.joint.date] = (n[r.joint.date] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1))[0] || S.wfrom; };
 
-const HUB: Record<string, string> = { yemek: 'Yemekhane ve kafeler', kafe: 'Yemekhane ve kafeler', kutup: 'Kütüphane', cami: 'Üniversite Camii', sehir: 'Şehir' };
+const HUB: Record<string, string> = { yemek: 'Merkezi yemekhane ve kafeler', kafe: 'Merkezi yemekhane ve kafeler', kutup: 'Kütüphane', cami: 'Üniversite Camii', sehir: 'Şehir' };
 const venue = (id: string): Any => M.venues.find((v: Any) => v.id === id);
-export const placeName = (p: string): string => HUB[p] || (p.startsWith('v:') ? venue(p.slice(2)) : [...M.faculties, ...M.homes, ...M.stops].find((x: Any) => x.id === p)).ad;
+export const placeName = (p: string): string => HUB[p] || (p.startsWith('v:') ? venue(p.slice(2)) : M.hubs[p] || [...M.faculties, ...M.homes, ...M.stops].find((x: Any) => x.id === p)).ad;
 const yearOf = (s: Any): string => s.dept ? `${s.dept} ${s.year}. sınıf${({ evening: ', ikinci öğretim', english: ', İngilizce' } as Any)[s.prog] || ''}` : `${s.fac.ad} ${s.year}. sınıf`;
 export const degrees = (t: number): string => String(Math.round(t) || 0).replace('-', '−');
 export const mine = (g: Any): boolean => !S.lwho || (S.lwho[0] === 't' ? g.type : g.s.fac.id) === S.lwho.slice(2);
@@ -62,11 +62,11 @@ export class Day {
   /* ---------- in words ---------- */
   now(t: number): string {
     const sum = (l: string[]) => l.reduce((a, p) => a + this.at(p, t), 0), extra = this.eventPlaces.reduce((a, p) => a + this.inside(p, t), 0);
-    return `Fakültelerde ${num(round(sum(M.faculties.map((f: Any) => f.id))))}, yemekhane, kütüphane ve kafelerde ${num(round(sum(['yemek', 'kutup', 'kafe'])))}, yurtlarda ${num(round(sum(['kiz', 'bati'])))} öğrenci var.${extra >= 1 ? ` ${this.events.length > 1 ? 'Etkinliklerde' : 'Etkinlikte'} ${num(extra)} kişi.` : ''} Hava ${degrees(this.c.temp(t))} °C.`;
+    return `Fakültelerde ${num(round(sum(M.faculties.map((f: Any) => f.id))))}, yemekhane, kütüphane ve kafelerde ${num(round(sum([...E.HALLS, 'kutup', 'kafe'])))}, yurtlarda ${num(round(sum(['kiz', 'bati'])))} öğrenci var.${extra >= 1 ? ` ${this.events.length > 1 ? 'Etkinliklerde' : 'Etkinlikte'} ${num(extra)} kişi.` : ''} Hava ${degrees(this.c.temp(t))} °C.`;
   }
   note(): string {
     const { c, ev } = this, say: string[] = [];
-    if (c.hol) say.push(`${esc(c.hol.ad)}: öğrencilerin çoğu Erzurum dışında, kampüs neredeyse boş.`); else if (c.weekend) say.push('Hafta sonu ders yok, yollar boş.'); else if (c.exam) say.push(`${esc(c.period.ad)}: ders yok, yalnızca sınavı olanlar geliyor.`); else if (!c.ders) say.push(`${esc(c.period.ad)}: ders yok, yollar boş.`);
+    if (c.hol) say.push(`${esc(c.hol.ad)}: öğrencilerin çoğu Erzurum dışında, kampüs neredeyse boş.`); else if (c.weekend) say.push('Hafta sonu ders yok: fakülteler boş, kütüphane ve yemekhane daha sakin, yurtta kalanların bir bölümü şehre iniyor.'); else if (c.exam) say.push(`${esc(c.period.ad)}: ders yok, yalnızca sınavı olanlar geliyor.`); else if (!c.ders) say.push(`${esc(c.period.ad)}: ders yok, kampüste çok az öğrenci var.`);
     const sit = E.sitting(c, 'all'); if (sit.facs.length && !c.weekend && !c.hol) say.push(`Vize haftası: ${facNames(sit.facs)}. Orada ders yok, yalnızca sınavı olanlar geliyor.`);
     for (const e of this.fests) say.push(`<b>${esc(e.ad)}</b>, ${clock(e.r.h)} - ${clock(e.r.h + e.o.dur)}, ${esc(e.r.v.ad)}.`);
     if (c.ram && !c.hol) say.push('Ramazan: öğlen yemekhaneye çok az kişi gidiyor.'); if (c.snow && c.ders) say.push('Kar: yurttan yürüyenler azalıyor, duraklar kalabalıklaşıyor.');
@@ -76,7 +76,7 @@ export class Day {
     return say.join(' ');
   }
   momentsHtml(): string {
-    const { c } = this, T: Record<string, (m: Any) => string> = { ders: () => c.exam ? 'Sınava gidiş' : 'Derse gidiş', ara: m => m.t > 11.4 && m.t < 13.6 ? 'Öğle arası' : 'Ders arası', ev: () => c.exam ? 'Sınav çıkışı' : 'Ders çıkışı', etkinlik: () => 'Etkinliğe gidiş', basla: m => `Etkinliğe gidiş: ${esc(eventName(m.ev))}`, sehir: m => esc(m.e.ad), senlik: m => esc(m.e.ad) };
+    const { c } = this, T: Record<string, (m: Any) => string> = { ders: () => c.exam ? 'Sınava gidiş' : 'Derse gidiş', ara: m => m.t > 11.4 && m.t < 13.6 ? 'Öğle arası' : !c.ders && !c.exam || m.t > 17 ? 'Yemekhane ve kütüphaneye gidiş' : 'Ders arası', ev: m => (({ ders: c.exam ? 'Sınav çıkışı' : 'Ders çıkışı', etkinlik: 'Etkinlik çıkışı', yurt: 'Şehre gidiş', sehir: 'Şehirden dönüş' } as Record<string, string>)[m.was] || 'Eve dönüş'), etkinlik: () => 'Etkinliğe gidiş', basla: m => `Etkinliğe gidiş: ${esc(eventName(m.ev))}`, sehir: m => esc(m.e.ad), senlik: m => esc(m.e.ad) };
     return this.moments.map(m => `<li><button data-t="${m.t}"><b><span class="when">${clock(m.t)}</span> ${T[m.tur](m)}</b><small>${m.tur === 'basla' ? `Yaklaşık ${num(m.ev.n)} kişi, ${esc(m.ev.r.v.ad)}, başlangıç ${clock(m.ev.r.h)}` : m.tur === 'senlik' ? `Gün boyunca yaklaşık ${num(round(m.n))} öğrenci gidiyor, ${esc(hallName(m.e.yer))}` : m.tur === 'sehir' ? `Yurtlardan yaklaşık ${num(round(m.n))} öğrenci şehre gidiyor` : `${num(round(m.n))} öğrenci yolda, en kalabalık yer ${esc(E.markName(m.yer))}`}</small></button></li>`).join('') || '<li class="soft">Bu gün kampüste kalabalık bir an yok.</li>';
   }
 
@@ -84,7 +84,7 @@ export class Day {
   studentCard(g: Any, t: number): [title: string, body: string] {
     const T = M.types[g.type], row = (s: Any, i: number): string => {
       const l = this.crowd.legs.find((q: Any) => q.g === g && Math.abs(q.t0 - s.out) < 1e-9), stop = l && M.stops.find((q: Any) => q.id === l.a || q.id === l.b), now = s.in <= t && s.out > t;
-      const text = s.e ? esc(s.e.ad) : s.why === 'ders' ? `${E.examOf(g.s, this.c) ? 'Sınav' : 'Ders'}, ${esc(placeName(s.p))}` : s.p === 'sehir' ? 'Şehirde, evde' : s.why === 'etkinlik' ? `<b>${esc(eventName(g.ev))}</b>, ${esc(placeName(s.p))}` : esc(placeName(s.p));
+      const text = s.e ? esc(s.e.ad) : s.why === 'ders' ? `${E.examOf(g.s, this.c) ? 'Sınav' : 'Ders'}, ${esc(placeName(s.p))}` : s.p === 'sehir' ? g.home === 'sehir' ? 'Şehirde, evde' : 'Şehirde' : s.why === 'etkinlik' ? `<b>${esc(eventName(g.ev))}</b>, ${esc(placeName(s.p))}` : esc(placeName(s.p));
       return `<li ${now ? 'aria-current="true"' : ''}><span>${i ? clock(s.in) : ''}</span><span>${text}${l ? `<small>${clock(l.t0)} ${stop?.id === l.a ? stop.ad : 'çıkış'}, ${Math.max(1, Math.round((l.t1 - l.t0) * 60))} dakika yürüyüş${stop?.id === l.b ? `, ${stop.ad}` : ''}</small>` : ''}</span></li>`;
     };
     return [yearOf(g.s), `<p class="soft">${T.ad} tipi: ${T.not.toLocaleLowerCase('tr')}. Bu grup onun gibi ${this.K} öğrenci.</p><ol class="stays">${g.stays.map(row).join('')}</ol>`];
