@@ -4,7 +4,9 @@ Finds the place and hour that bring the most students to an event at Atatürk Un
 
 ## Run
 
-Open `index.html` in a browser. No install, no server and no internet needed (only the fonts come from the web).
+The website: https://poyrazk.github.io/kampus-nabzi/. Its code is in `web/` (see [web/README.md](web/README.md)), and every push to `main` that passes the tests puts it online (`.github/workflows/pages.yml`).
+
+The older page has the same advice and needs nothing: open `index.html` in a browser, no install, no server and no internet (only the fonts come from the web). It is also online at https://poyrazk.github.io/kampus-nabzi/old/.
 
 Tests: `node --test tests/engine.test.mjs` (about half a minute)
 
@@ -16,7 +18,8 @@ Tests: `node --test tests/engine.test.mjs` (about half a minute)
 | `engine.js` | The calculations. No page code, so it can move to a server later. |
 | `pool.js`, `worker.js` | Run the calculations on the other cores, so that the page never gets stuck. See Speed. |
 | `crowd.js` | The live map's day: every student as a dot with a plan of their own. No page code. |
-| `app.js`, `index.html` | The interface. The first tab checks a date the organiser already has. |
+| `web/` | The website. It uses the calculation files here unchanged. |
+| `app.js`, `index.html` | The older page. The first tab checks a date the organiser already has. |
 | `pdf.js` | Turns the one-page plan into a PDF file, without a library. |
 | `timetable.js` | 20 official weekly timetables of the Engineering Faculty (10 departments, autumn and spring), made by `tools/read-timetables.py`. Can hold other faculties too. |
 | `campus-map.js` | Buildings and walking network, made by `tools/build-map.py` from OpenStreetMap. |
